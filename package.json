@@ -1,5 +1,5 @@
 {
-  "name": "pi-gpt-6.2",
+  "name": "pi-gpt-system-prompt",
   "private": true,
   "pi": { "extensions": ["./extension.ts"] }
 }
