@@ -6,6 +6,9 @@ function loadPrompt(filename: string) {
     .replace(/^<!--[\s\S]*?-->\s*/, "").trim();
 }
 
+// Codex bundled prompts: https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json
+// Match models[].slug and compare model_messages.instructions_template with the
+// revision in each prompt's header. Check Luna separately: Pi reuses Sol's adaptation.
 const sol = loadPrompt("./prompt-sol.md");
 const prompts = new Map([
   ["gpt-6.2-sol", sol],
