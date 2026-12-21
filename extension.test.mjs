@@ -15,12 +15,20 @@ function guidance(id) {
   return sections.codex_working_guidance;
 }
 
-const sol = readFileSync(new URL('./prompt-sol.md', import.meta.url), 'utf8')
-  .replace(/^<!--[^\n]*-->\s*/, '').trim();
-assert.equal(guidance('gpt-6.2-sol'), sol);
-const astra = guidance('gpt-6.3-astra');
-assert.match(astra, /^# Personality/);
-assert.match(astra, /# Completing the user's task/);
-assert.equal(guidance('gpt-6-luna'), sol);
-assert.equal(guidance('gpt-6.3-astra-preview'), undefined);
+for (const id of [
+  'gpt-6.2-sol',
+  'gpt-6.3-astra',
+  'gpt-6-luna',
+  'gpt-6.1-terra',
+]) {
+  const expected = readFileSync(new URL(`./prompt-${id}.md`, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+    .replace(/^<!--[\s\S]*?-->\s*/, '').trim();
+  assert.equal(guidance(id), expected);
+  assert.match(expected, /^# Personality/);
+  assert.equal(guidance(`${id}-preview`), undefined);
+}
+assert.match(guidance('gpt-6.3-astra'), /# Completing the user's task/);
+assert.match(guidance('gpt-6.1-terra'), /## Technical communication/);
+assert.notEqual(guidance('gpt-6-luna'), guidance('gpt-6.2-sol'));
+assert.equal(guidance('gpt-5.6-terra'), undefined);
 assert.equal(guidance(), undefined);

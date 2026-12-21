@@ -1,0 +1,7 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "murphysunset.guidance",
+  "version": "1.2.0",
+  "title": "GPT System Prompt",
+  "description": "Adds model-specific Codex guidance for Astra, Sol, Luna and Terra."
+}
