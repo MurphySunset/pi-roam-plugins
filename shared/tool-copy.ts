@@ -1,5 +1,4 @@
-export const WEB_DESCRIPTION = "Search web and images, open pages";
+export const WEB_DESCRIPTION = "Search the public web through OpenAI Codex";
 export const RECENCY_UNIT = "Days";
-export const OPEN_TARGET = "Returned reference or URL";
 export const WEB_REFS =
-	"Navigation→returned ref_ids; cite only Markdown links to result URLs";
+	"Web search returns a short answer and source URLs; cite them as Markdown links.";

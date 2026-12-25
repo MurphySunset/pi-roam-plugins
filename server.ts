@@ -2,7 +2,7 @@ import { bool, defineFacet, obj } from "@earendil-works/pi-roam/v1";
 import { thingServer } from "@earendil-works/pi-roam/v1/server";
 import { SearchModel, WebSettingsKind } from "./contract.ts";
 import { webPlugin } from "./plugin.ts";
-import { DEFAULT_WEB_SEARCH_MODEL } from "./shared/request.ts";
+import { DEFAULT_WEB_SEARCH_MODEL } from "./shared/defaults.ts";
 import { inheritedSettings } from "./shared/roam-settings/inherited.ts";
 
 const DEFAULTS = { enabled: true, model: DEFAULT_WEB_SEARCH_MODEL };
