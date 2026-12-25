@@ -15,12 +15,14 @@ export async function authorizeCodex(
 	context: Context,
 ) {
 	const current = (await api.agent(context)).model?.provider;
+	// Pi Roam 1.10 reports an OpenAI Codex sign-in made from the app with `method: "api_key"` in
+	// `info` (the provider has no API-key flow; its only sign-in is the ChatGPT OAuth one), so
+	// decide by provider type, not by `method`; `accountIdFromAuth` below rejects a real API key.
 	const providers = held.filter(
 		(item) =>
 			item.granted.has("use") &&
 			item.ref.state.value.kind === "live" &&
-			item.ref.info.value.providerType === "openai-codex" &&
-			item.ref.info.value.method === "oauth",
+			item.ref.info.value.providerType === "openai-codex",
 	);
 	const target =
 		providers.find((item) => item.thing === current) ??
@@ -29,23 +31,7 @@ export async function authorizeCodex(
 		) ??
 		providers[0];
 	const use = target && withTicks(target.ref, "use");
-	if (!use)
-		throw new Error(
-			"Connect an OpenAI Codex provider in Settings. [debug " +
-				JSON.stringify({
-					current,
-					held: held.map((item) => ({
-						thing: item.thing,
-						kind: item.kind,
-						granted: [...item.granted],
-						state: item.ref.state.value.kind,
-						providerType: item.ref.info.value.providerType,
-						method: item.ref.info.value.method,
-						status: item.ref.info.value.status,
-					})),
-				}) +
-				"]",
-		);
+	if (!use) throw new Error("Connect an OpenAI Codex provider in Settings.");
 	let authorization;
 	try {
 		authorization = await use.authorize({}, context);

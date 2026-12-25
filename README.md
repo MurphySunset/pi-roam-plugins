@@ -47,8 +47,11 @@ Send only public queries: the query text and any URLs you ask to open leave the 
   against 1.10.0 unchanged.
 - Plugin name `howaboua.web` → `mourey.codexrun`, so it can coexist with the original package.
 - `tsconfig.json` added, so `pi-roam plugin check` reports no warnings.
-- The `tool-presentation` registry token is owned by this plugin instead of `howaboua.pcc`, which is only relevant
-  when the upstream PCC plugin is installed.
+- The upstream PCC `tool-presentation` contribution is removed (it named a registry only the PCC plugin
+  declares, and without that plugin it did nothing).
+- A Codex sign-in made in the Pi Roam 1.10 app is reported with `method: "api_key"` in `info`, so the
+  provider is picked by its type (`openai-codex`) instead of requiring `method: "oauth"`; a real API key is
+  still refused below because it carries no ChatGPT account id.
 
 Everything else is the original code, unchanged.
 

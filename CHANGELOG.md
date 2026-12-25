@@ -10,8 +10,10 @@
     The code typechecks against 1.10.0 unchanged.
   - Plugin renamed `howaboua.web` → `mourey.codexrun` so it can coexist with the upstream package.
   - `tsconfig.json` added, as in the upstream repository, so `pi-roam plugin check` reports no warnings.
-  - The `tool-presentation` registry token is now owned by this plugin instead of `howaboua.pcc`;
-    without the upstream PCC plugin it stays an inert contribution, as before.
+  - The `tool-presentation` contribution is removed (undeclared registry without the upstream PCC
+    plugin).
+  - The OpenAI Codex provider is picked by provider type alone: Pi Roam 1.10 reports an in-app Codex
+    sign-in with `method: "api_key"`. A real API key still fails with "Missing ChatGPT account ID".
 
 ## [0.1.0]
 

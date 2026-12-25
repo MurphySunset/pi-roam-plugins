@@ -28,7 +28,6 @@ import {
 import { authorizeCodex } from "./auth.ts";
 import { WebSettingsKind } from "./contract.ts";
 import { webPlugin } from "./plugin.ts";
-import { PccToolPresentation } from "./shared/tool-presentation.ts";
 import { ProviderDoc } from "@earendil-works/pi-roam/v1/worker";
 import { ChatGptCloudflareCookieStore } from "./shared/codex-http/cloudflare-cookies.ts";
 import { search } from "./search.ts";
@@ -70,11 +69,6 @@ const parameters = obj(
 );
 export default defineFacet((host) => {
 	const name = agentTool(WebSettingsKind.name, "run");
-	contribute(host, webPlugin.id("pcc-tools"), (part) => {
-		part.contribute(PccToolPresentation, {
-			[name]: { alias: "web__run", exposure: "direct" },
-		});
-	});
 	contribute(host, webPlugin.id("worker"), (object) => {
 		const jars = new Map<string, ChatGptCloudflareCookieStore>();
 		let providers: readonly InterfaceHeld<typeof ModelProvider>[] = [];
