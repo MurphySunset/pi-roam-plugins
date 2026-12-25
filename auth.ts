@@ -35,10 +35,13 @@ export async function authorizeCodex(
 	let authorization;
 	try {
 		authorization = await use.authorize({}, context);
-	} catch {
+	} catch (error) {
 		context.abortSignal?.throwIfAborted();
+		const why = error instanceof Error ? error.message : String(error);
 		throw new Error(
-			"Codex authorization failed. Check the provider in Settings.",
+			"Codex authorization failed. Check the provider in Settings. [" +
+				why.replace(/[A-Za-z0-9_.-]{24,}/g, "[redacted]") +
+				"]",
 		);
 	}
 	const { auth } = authorization;
