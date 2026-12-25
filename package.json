@@ -1,14 +1,14 @@
 {
-	"name": "pi-roam-codex-web-run",
+	"name": "pi-codex-websearch",
 	"version": "0.1.0",
-	"description": "Codex Web Run for Pi Roam 1.10: web and image search, opening pages and following links through the Codex subscription, for any conversation model. Fork of IgorWarzocha/howaboua-agent-stuff (roam/plugins/codex-web-run).",
+	"description": "Codex Web Run for Pi Roam 1.10: web and image search, opening pages and following links through the Codex subscription, for any conversation model. Derived from IgorWarzocha/howaboua-agent-stuff (roam/plugins/codex-web-run).",
 	"type": "module",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/MurphySunset/pi-roam-codex-web-run.git"
+		"url": "git+https://github.com/MurphySunset/pi-codex-websearch.git"
 	},
-	"author": "Igor Warzocha (upstream); fork maintained by Baptiste Mourey",
+	"author": "Igor Warzocha (original); adaptation maintained by Baptiste Mourey",
 	"keywords": [
 		"pi-roam",
 		"web",

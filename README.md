@@ -3,8 +3,9 @@
 Web search through Codex, for any model. The agent searches the web and images, opens pages, follows links and finds
 text in them. One tool: `web_run`.
 
-This is a fork of [Codex Web Run](https://github.com/IgorWarzocha/howaboua-agent-stuff/tree/main/roam/plugins/codex-web-run)
-by Igor Warzocha (`howaboua.web` 0.1.0), adapted to load on **Pi Roam 1.10**.
+This is a standalone adaptation of [Codex Web Run](https://github.com/IgorWarzocha/howaboua-agent-stuff/tree/main/roam/plugins/codex-web-run)
+by Igor Warzocha (`howaboua.web` 0.1.0) for **Pi Roam 1.10**: MIT licence, original code kept as is, only the points
+listed below changed.
 
 ## What it does
 
@@ -25,7 +26,7 @@ by Igor Warzocha (`howaboua.web` 0.1.0), adapted to load on **Pi Roam 1.10**.
 On each machine, in Pi Roam (Plugins → Add plugin, or the CLI with the Pi's own Node):
 
 ```sh
-pi-roam plugin install https://github.com/MurphySunset/pi-roam-codex-web-run
+pi-roam plugin install https://github.com/MurphySunset/pi-codex-websearch
 ```
 
 Then open **Settings → Agent tools → Codex Web Run** (`mourey.codexrun.settings`) at Global or in a workspace,
@@ -40,16 +41,16 @@ else.
 
 Send only public queries: the query text and any URLs you ask to open leave the machine for ChatGPT.
 
-## Differences from upstream 0.1.0
+## Differences from the original 0.1.0
 
 - `peerDependencies` admits `@earendil-works/pi-roam ^1.10.0` (upstream requires `^1.11.0`). The code typechecks
   against 1.10.0 unchanged.
-- Plugin name `howaboua.web` → `mourey.codexrun`, so this fork can coexist with the upstream package.
+- Plugin name `howaboua.web` → `mourey.codexrun`, so it can coexist with the original package.
 - `tsconfig.json` added, so `pi-roam plugin check` reports no warnings.
 - The `tool-presentation` registry token is owned by this plugin instead of `howaboua.pcc`, which is only relevant
   when the upstream PCC plugin is installed.
 
-Everything else is upstream code, unchanged.
+Everything else is the original code, unchanged.
 
 ## License and attribution
 

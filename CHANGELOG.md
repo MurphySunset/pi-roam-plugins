@@ -2,7 +2,7 @@
 
 ## [0.1.0+mourey.1]
 
-- **Fork for Pi Roam 1.10.** Based on `@howaboua/pi-roam-codex-web-run` 0.1.0
+- **Adaptation for Pi Roam 1.10.** Based on `@howaboua/pi-roam-codex-web-run` 0.1.0
   (`IgorWarzocha/howaboua-agent-stuff`, folder `roam/plugins/codex-web-run`, commit
   `7e6ebccb296a896c1906d580007b93c857f3449d`).
 
