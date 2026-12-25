@@ -1,0 +1,58 @@
+# Codex Web Run
+
+Web search through Codex, for any model. The agent searches the web and images, opens pages, follows links and finds
+text in them. One tool: `web_run`.
+
+This is a fork of [Codex Web Run](https://github.com/IgorWarzocha/howaboua-agent-stuff/tree/main/roam/plugins/codex-web-run)
+by Igor Warzocha (`howaboua.web` 0.1.0), adapted to load on **Pi Roam 1.10**.
+
+## What it does
+
+- Works whatever model the conversation uses: the search runs on a Codex model of your choice through your ChatGPT
+  subscription, using the OpenAI Codex sign-in already connected in Pi Roam. It counts towards your ChatGPT
+  subscription.
+- Commands: `search_query` (web search), `image_query` (image search), `open` (open a result or a URL), `click`
+  (follow a link in a page), `find` (find text in a page). Results come with sources you can check.
+
+## Requirements
+
+- Pi Roam 1.10 or later.
+- An OpenAI Codex model provider connected in Pi Roam (OAuth sign-in), with `Use` granted to the agent.
+- The search model (default `gpt-6-luna`) must be available to your account. Change it in the plugin's settings.
+
+## Install
+
+On each machine, in Pi Roam (Plugins → Add plugin, or the CLI with the Pi's own Node):
+
+```sh
+pi-roam plugin install https://github.com/MurphySunset/pi-roam-codex-web-run
+```
+
+Then open **Settings → Agent tools → Codex Web Run** (`mourey.codexrun.settings`) at Global or in a workspace,
+add it from the New menu and pick the search model. Its `enabled` switch turns the tool on or off there.
+
+## Data and network
+
+The plugin sends its search requests to `https://chatgpt.com/backend-api/codex/alpha/search` (the ChatGPT backend
+route Codex itself uses), authenticated with the Codex provider's OAuth token. Redirects are limited to ChatGPT, and
+response cookies are kept in memory for `chatgpt.com` only. No other host is contacted, and nothing is sent anywhere
+else.
+
+Send only public queries: the query text and any URLs you ask to open leave the machine for ChatGPT.
+
+## Differences from upstream 0.1.0
+
+- `peerDependencies` admits `@earendil-works/pi-roam ^1.10.0` (upstream requires `^1.11.0`). The code typechecks
+  against 1.10.0 unchanged.
+- Plugin name `howaboua.web` → `mourey.codexrun`, so this fork can coexist with the upstream package.
+- `tsconfig.json` added, so `pi-roam plugin check` reports no warnings.
+- The `tool-presentation` registry token is owned by this plugin instead of `howaboua.pcc`, which is only relevant
+  when the upstream PCC plugin is installed.
+
+Everything else is upstream code, unchanged.
+
+## License and attribution
+
+MIT. Original work Copyright (c) 2026 Igor Warzocha
+([howaboua-agent-stuff](https://github.com/IgorWarzocha/howaboua-agent-stuff), `roam/plugins/codex-web-run`, commit
+`7e6ebccb296a896c1906d580007b93c857f3449d`). See [LICENSE](LICENSE).

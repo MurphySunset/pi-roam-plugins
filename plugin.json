@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mourey.codexrun",
+	"version": "0.1.0",
+	"title": "Codex Web Run",
+	"description": "Search the web and images, open pages and follow links through your OpenAI Codex subscription, whatever model the conversation uses.",
+	"icon": "public",
+	"requires": ["pi.harness", "pi.sessions", "pi.providers"]
+}
