@@ -14,6 +14,10 @@
     plugin).
   - The OpenAI Codex provider is picked by provider type alone: Pi Roam 1.10 reports an in-app Codex
     sign-in with `method: "api_key"`. A real API key still fails with "Missing ChatGPT account ID".
+  - In Pi Roam 1.10 a configured provider's `authorize` wants the model and its definition's revision;
+    `worker-definitions.ts` redeclares the providers plugin's `WorkerDefinitions` remote (not exported
+    publicly in 1.10) to read both, and the model's OAuth authorization asks for that pair.
+  - Authorization failures show the provider's message with long tokens redacted.
 
 ## [0.1.0]
 

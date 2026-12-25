@@ -1,7 +1,7 @@
 # Codex Web Run
 
 Web search through Codex, for any model. The agent searches the web and images, opens pages, follows links and finds
-text in them. One tool: `web_run`.
+text in them. One tool, `mourey__codexrun__settings__run` in code mode.
 
 This is a standalone adaptation of [Codex Web Run](https://github.com/IgorWarzocha/howaboua-agent-stuff/tree/main/roam/plugins/codex-web-run)
 by Igor Warzocha (`howaboua.web` 0.1.0) for **Pi Roam 1.10**: MIT licence, original code kept as is, only the points
@@ -52,6 +52,13 @@ Send only public queries: the query text and any URLs you ask to open leave the 
 - A Codex sign-in made in the Pi Roam 1.10 app is reported with `method: "api_key"` in `info`, so the
   provider is picked by its type (`openai-codex`) instead of requiring `method: "oauth"`; a real API key is
   still refused below because it carries no ChatGPT account id.
+- Pi Roam 1.10's configured providers answer `authorize` only for a model and the revision of its
+  definition. The tool reads both from the providers plugin's `WorkerDefinitions` remote, redeclared in
+  `worker-definitions.ts` exactly as in Pi Roam 1.10.0 (`plugins/providers/own.ts`), because that contract
+  is not publicly exported in 1.10. **Keep this file in step with Pi Roam's providers plugin** when you
+  move off 1.10.0; on 1.11, upstream's `authorize({})` is enough and this file can go.
+- The authorization error keeps the provider's own message with long tokens redacted, to make a refused
+  sign-in or an unknown search model easy to diagnose.
 
 Everything else is the original code, unchanged.
 
