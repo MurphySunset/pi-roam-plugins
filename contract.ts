@@ -41,7 +41,7 @@ export const WebSettingsKind = webPlugin.thing("settings", {
 		},
 	},
 	input: obj({}),
-	seed: { name: "Codex Web Run", input: {} },
+	seed: { name: "Codex Web Search", input: {} },
 });
 export type WebSettingsId = IdOf<typeof WebSettingsKind>;
 export const WebSettingsId = str<WebSettingsId>();

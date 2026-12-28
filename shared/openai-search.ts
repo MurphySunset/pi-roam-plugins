@@ -1,8 +1,10 @@
-// Hosted web search through the OpenAI Responses API: the route a "Sign in with ChatGPT" OpenAI
-// provider (and an OpenAI API key) reaches at api.openai.com. The OpenAI Codex provider uses the
-// Codex search route instead (search.ts).
+// The OpenAI provider's search mode: hosted web_search through the OpenAI Responses API — the route a
+// "Sign in with ChatGPT" OpenAI provider (and an OpenAI API key) reaches at api.openai.com — and the
+// page navigation built on top of it (open, click, find), fetched by the plugin itself.
+// The OpenAI Codex provider uses the Codex search route instead (search.ts).
 import type { Context } from "@earendil-works/pi-roam/v1";
 import { fetchCodexTool } from "./codex-http/http.ts";
+import { fetchPage, PageFetchError, type Page } from "./page-fetch.ts";
 import { WEB_SEARCH_MAX_RESPONSE_BYTES } from "./request.ts";
 
 /** What an OpenAI provider signs for `hostedSearch`: its token, headers and endpoint. */
@@ -23,14 +25,6 @@ type SearchQuery = {
 
 const MAX_QUERIES = 5;
 const MAX_SOURCES = 20;
-
-/** Commands the hosted web search cannot do: only search_query runs through the Responses API. */
-function unsupportedCommands(params: Record<string, unknown>): string[] {
-	return ["image_query", "open", "click", "find"].filter((key) => {
-		const batch = params[key];
-		return Array.isArray(batch) && batch.length > 0;
-	});
-}
 
 function readQueries(params: Record<string, unknown>): SearchQuery[] {
 	const batch = params["search_query"];
@@ -325,9 +319,140 @@ function linkFor(source: HostedSource): string {
 	return `[${label.slice(0, 120)}](${source.url})`;
 }
 
+// --- Opening pages -----------------------------------------------------------
+// Page fetching runs in the plugin, so navigation works without the Codex route: fetched pages are
+// cached in the worker (most recent first) and rendered as numbered lines plus their links, the way
+// open, click and find address them.
+
+const PAGE_CACHE_LIMIT = 16;
+const PAGE_CACHE = new Map<string, Page>();
+const OPEN_MAX_LINES = 120;
+const OPEN_MAX_CHARS = 14_000;
+const OPEN_LINKS_LISTED = 40;
+const FIND_MAX_MATCHES = 40;
+
+function normalizeUrl(raw: string): string {
+	try {
+		return new URL(raw.trim()).href;
+	} catch {
+		return raw.trim();
+	}
+}
+
+function cachePage(requested: string, page: Page): void {
+	for (const key of [requested, page.finalUrl, page.url]) {
+		PAGE_CACHE.delete(key);
+		PAGE_CACHE.set(key, page);
+	}
+	while (PAGE_CACHE.size > PAGE_CACHE_LIMIT) {
+		const oldest = PAGE_CACHE.keys().next().value;
+		if (oldest === undefined) break;
+		PAGE_CACHE.delete(oldest);
+	}
+}
+
+async function getPage(raw: string, signal?: AbortSignal): Promise<Page> {
+	const key = normalizeUrl(raw);
+	const cached = PAGE_CACHE.get(key);
+	if (cached) {
+		PAGE_CACHE.delete(key);
+		PAGE_CACHE.set(key, cached);
+		return cached;
+	}
+	const page = await fetchPage(key, signal);
+	cachePage(key, page);
+	return page;
+}
+
+function renderPage(page: Page, lineno?: number): string {
+	if (page.lines.length === 0)
+		return `# ${page.title || page.finalUrl}\nURL: ${page.finalUrl}\nThe page has no readable text.`;
+	const total = page.lines.length;
+	const start = Math.max(
+		1,
+		Math.min(
+			lineno !== undefined && Number.isFinite(lineno) ? Math.floor(lineno) : 1,
+			total,
+		),
+	);
+	const out: string[] = [`# ${page.title || page.finalUrl}`, `URL: ${page.finalUrl}`];
+	const body: string[] = [];
+	let chars = 0;
+	let end = start - 1;
+	for (let i = start; i <= total && body.length < OPEN_MAX_LINES; i++) {
+		const line = `${i}: ${page.lines[i - 1] ?? ""}`;
+		if (chars + line.length > OPEN_MAX_CHARS && body.length > 0) break;
+		body.push(line);
+		chars += line.length + 1;
+		end = i;
+	}
+	out.push(`Lines ${start}–${end} of ${total}:`, ...body);
+	if (end < total)
+		out.push(`(${total - end} more lines; open with lineno ${end + 1} to read on)`);
+	if (page.links.length > 0) {
+		out.push(
+			`Links (click with ref_id ${page.finalUrl} and id):`,
+			...page.links
+				.slice(0, OPEN_LINKS_LISTED)
+				.map((link) => `[${link.id}] ${link.text || "(no text)"} — ${link.url}`),
+		);
+		if (page.links.length > OPEN_LINKS_LISTED)
+			out.push(`(${page.links.length - OPEN_LINKS_LISTED} more links)`);
+	}
+	return out.join("\n");
+}
+
+function findInPage(page: Page, pattern: string): string {
+	const needle = pattern.toLowerCase();
+	const matches: string[] = [];
+	let more = false;
+	for (let i = 0; i < page.lines.length; i++) {
+		const line = page.lines[i] ?? "";
+		if (!line.toLowerCase().includes(needle)) continue;
+		if (matches.length >= FIND_MAX_MATCHES) {
+			more = true;
+			break;
+		}
+		matches.push(`${i + 1}: ${line.length > 400 ? line.slice(0, 399) + "…" : line}`);
+	}
+	if (matches.length === 0)
+		return `No match for "${pattern}" in ${page.finalUrl} (${page.lines.length} lines searched).`;
+	return (
+		`Matches for "${pattern}" in ${page.finalUrl}:\n` +
+		matches.join("\n") +
+		(more ? `\n(more matches than shown; narrow the pattern)` : "")
+	);
+}
+
+function pageErrorText(url: string, error: unknown): string {
+	const why =
+		error instanceof PageFetchError
+			? error.message
+			: error instanceof Error && error.name === "TimeoutError"
+				? "the page took too long to answer"
+				: "the page could not be read";
+	const hint = why === "not a valid address" ? " (give the page's URL)" : "";
+	return `Could not open ${url}: ${why}${hint}.`;
+}
+
+function readText(value: unknown): string | undefined {
+	return typeof value === "string" && value.trim() ? value.trim() : undefined;
+}
+
+function objects(value: unknown): Record<string, unknown>[] {
+	return Array.isArray(value)
+		? value.filter(
+				(item): item is Record<string, unknown> =>
+					!!item && typeof item === "object" && !Array.isArray(item),
+			)
+		: [];
+}
+
 /**
- * Runs hosted web_search for each search_query of `params`, one request per query, and answers the
- * same shape as the Codex route: the answer text and its sources.
+ * Runs the tool's commands through an OpenAI provider: hosted web_search for each search_query, and
+ * page navigation on the result URLs — open (page text with numbered lines and links), click (a
+ * numbered link of a page) and find (text in a page). Answers the same shape as the Codex route: the
+ * output text and the search sources.
  */
 export async function hostedSearch(
 	params: Record<string, unknown>,
@@ -340,15 +465,16 @@ export async function hostedSearch(
 		search_results: { type: "text_result"; url: string; title: string }[];
 	};
 }> {
-	const unsupported = unsupportedCommands(params);
-	if (unsupported.length) {
+	if (objects(params["image_query"]).length > 0)
 		throw new Error(
-			`${unsupported.join(", ") || "search"}: only search_query runs through an OpenAI provider (hosted web search); images, open, click and find need an OpenAI Codex provider. Add one in Settings, or use search_query.`,
+			"image_query needs an OpenAI Codex provider: an OpenAI provider runs hosted web search and page navigation only. Add an OpenAI Codex provider in Settings, or use search_query.",
 		);
-	}
 	const queries = readQueries(params);
-	if (!queries.length)
-		throw new Error("No search_query given: give at least one query { q }.");
+	const opens = objects(params["open"]);
+	const clicks = objects(params["click"]);
+	const finds = objects(params["find"]);
+	if (!queries.length && !opens.length && !clicks.length && !finds.length)
+		throw new Error("No command given: give search_query, open, click or find.");
 	const settings =
 		params["settings"] && typeof params["settings"] === "object"
 			? (params["settings"] as Record<string, unknown>)
@@ -367,14 +493,14 @@ export async function hostedSearch(
 	const sections: string[] = [];
 	const seen = new Set<string>();
 	const results: { type: "text_result"; url: string; title: string }[] = [];
+
+	// 1. Hosted web searches.
 	for (const query of queries) {
 		context.abortSignal?.throwIfAborted();
 		const response = await fetchCodexTool(auth.responsesUrl, {
 			method: "POST",
 			headers: requestHeaders(auth),
-			body: JSON.stringify(
-				requestBody(query, auth, responseLength, contextSize),
-			),
+			body: JSON.stringify(requestBody(query, auth, responseLength, contextSize)),
 			...(context.abortSignal ? { signal: context.abortSignal } : {}),
 			maxResponseBytes: WEB_SEARCH_MAX_RESPONSE_BYTES,
 		});
@@ -410,8 +536,7 @@ export async function hostedSearch(
 		);
 		if (listed.length > 0) {
 			sections.push(
-				"Sources:\n" +
-					listed.map((source) => "- " + linkFor(source)).join("\n"),
+				"Sources:\n" + listed.map((source) => "- " + linkFor(source)).join("\n"),
 			);
 		}
 		for (const source of parsed.sources) {
@@ -420,8 +545,69 @@ export async function hostedSearch(
 			results.push({ type: "text_result", url: source.url, title: source.title });
 		}
 	}
+
+	// 2. Opening pages, following their links and finding text in them.
+	for (const item of opens) {
+		context.abortSignal?.throwIfAborted();
+		const ref = readText(item["ref_id"]);
+		if (!ref) {
+			sections.push("open: missing ref_id — give the page URL from a search result.");
+			continue;
+		}
+		const lineno =
+			typeof item["lineno"] === "number" && Number.isFinite(item["lineno"])
+				? item["lineno"]
+				: undefined;
+		try {
+			sections.push(renderPage(await getPage(ref, context.abortSignal), lineno));
+		} catch (error) {
+			context.abortSignal?.throwIfAborted();
+			sections.push(pageErrorText(ref, error));
+		}
+	}
+	for (const item of clicks) {
+		context.abortSignal?.throwIfAborted();
+		const ref = readText(item["ref_id"]);
+		const id = typeof item["id"] === "number" && Number.isFinite(item["id"])
+			? Math.floor(item["id"])
+			: undefined;
+		if (!ref || id === undefined) {
+			sections.push("click: give ref_id (the page URL) and id (a link number from its Links list).");
+			continue;
+		}
+		try {
+			const page = await getPage(ref, context.abortSignal);
+			const link = page.links.find((candidate) => candidate.id === id);
+			if (!link) {
+				sections.push(
+					`No link [${id}] in ${page.finalUrl}: it lists ${page.links.length} links.`,
+				);
+				continue;
+			}
+			sections.push(renderPage(await getPage(link.url, context.abortSignal)));
+		} catch (error) {
+			context.abortSignal?.throwIfAborted();
+			sections.push(pageErrorText(ref, error));
+		}
+	}
+	for (const item of finds) {
+		context.abortSignal?.throwIfAborted();
+		const ref = readText(item["ref_id"]);
+		const pattern = readText(item["pattern"]);
+		if (!ref || !pattern) {
+			sections.push('find: give ref_id (the page URL) and pattern (the text to find).');
+			continue;
+		}
+		try {
+			sections.push(findInPage(await getPage(ref, context.abortSignal), pattern));
+		} catch (error) {
+			context.abortSignal?.throwIfAborted();
+			sections.push(pageErrorText(ref, error));
+		}
+	}
+
 	const outputText = sections.join("\n\n").trim();
-	if (!outputText) throw new Error("OpenAI web search returned no output.");
+	if (!outputText) throw new Error("The web tool returned no output.");
 	return {
 		text: outputText,
 		details: { output_text: outputText, search_results: results },

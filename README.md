@@ -1,8 +1,9 @@
-# Codex Web Run
+# Codex Web Search
 
 Web search through your OpenAI sign-in, for any model. With an OpenAI Codex provider the agent searches the web and
 images, opens pages, follows links and finds text in them. With an OpenAI provider (Sign in with ChatGPT, or an API
-key) it runs hosted web search on the Responses API. One tool, `mourey__codexrun__settings__run` in code mode.
+key) it runs hosted web search on the Responses API and opens the pages it finds. One tool,
+`mourey__codexrun__settings__run` in code mode.
 
 This is a standalone adaptation of [Codex Web Run](https://github.com/IgorWarzocha/howaboua-agent-stuff/tree/main/roam/plugins/codex-web-run)
 by Igor Warzocha (`howaboua.web` 0.1.0) for **Pi Roam 1.10**: MIT licence, original code kept as is, only the points
@@ -18,9 +19,14 @@ listed below changed.
     `chatgpt.com`. Commands: `search_query` (web search), `image_query` (image search), `open` (open a result or a
     URL), `click` (follow a link in a page), `find` (find text in a page).
   - **OpenAI provider** (Sign in with ChatGPT, or an OpenAI API key): hosted `web_search` on the OpenAI Responses API
-    at `api.openai.com`. Only `search_query` runs there (`q`, `recency`, `domains`, `response_length`,
-    `settings.search_context_size`); `image_query`, `open`, `click` and `find` answer with an error saying they need
-    an OpenAI Codex provider.
+    at `api.openai.com` for `search_query` (`q`, `recency`, `domains`, `response_length`,
+    `settings.search_context_size`), then page navigation done by the plugin itself: `open` fetches a result URL
+    into numbered text lines and a numbered list of its links, `click` follows one of those links by id, and `find`
+    searches a page's text for a pattern (case-insensitive). `image_query` answers with an error saying it needs an
+    OpenAI Codex provider. Pages are fetched as public `http(s)` addresses only: local, private and link-local
+    addresses are refused, at most 5 redirects are followed (each checked again), responses are capped at 2 MB and
+    20 s, and only HTML, plain text, JSON and XML are read; the last 16 fetched pages are kept in the worker's memory
+    for `click` and `find`.
 - Results come with sources you can check.
 
 ## Requirements
@@ -38,7 +44,7 @@ On each machine, in Pi Roam (Plugins → Add plugin, or the CLI with the Pi's ow
 pi-roam plugin install https://github.com/MurphySunset/pi-codex-websearch
 ```
 
-Then open **Settings → Agent tools → Codex Web Run** (`mourey.codexrun.settings`) at Global or in a workspace,
+Then open **Settings → Agent tools → Codex Web Search** (`mourey.codexrun.settings`) at Global or in a workspace,
 add it from the New menu and pick the search model. Its `enabled` switch turns the tool on or off there.
 
 ## Data and network
@@ -50,10 +56,13 @@ add it from the New menu and pick the search model. Its `enabled` switch turns t
 - Through an OpenAI provider, it sends them to `https://api.openai.com/v1/responses` with the provider's credential
   as `Authorization: Bearer` and the hosted `web_search` tool. A redirect never replays the request body or the
   credential to another origin.
+- Page navigation (open, click, find) in OpenAI mode fetches the pages themselves from this machine, with no
+  credential attached; only public addresses are contacted.
 
 No other host is contacted, and nothing is sent anywhere else.
 
-Send only public queries: the query text and the sources asked for leave the machine for OpenAI.
+Send only public queries: the query text, the sources asked for and the pages opened leave the machine for OpenAI
+and the sites fetched.
 
 ## Differences from the original 0.1.0
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.0]
+
+- **Page navigation with an OpenAI provider.** `open`, `click` and `find` now work without an OpenAI Codex
+  provider: with an OpenAI provider the plugin fetches the pages itself (new `shared/page-fetch.ts`) and
+  `shared/openai-search.ts` renders them.
+  - `open`: fetches a result URL into numbered text lines (120 lines / 14,000 characters per call, more with
+    `lineno`) and lists its links with ids (`Links (click with ref_id … and id)`).
+  - `click`: follows a listed link by id and renders the page it reaches.
+  - `find`: case-insensitive text search in a page, matched lines numbered.
+  - Only public `http(s)` addresses: local, private, link-local and metadata addresses are refused (IP literals
+    and every DNS answer checked), each redirect is checked again (at most 5), response size capped at 2 MB, timeout
+    20 s, content types HTML, plain text, JSON and XML only. Fetched pages are kept in memory (16 most recent).
+  - `image_query` still needs an OpenAI Codex provider, and says so.
+- **Renamed to Codex Web Search**: plugin title, settings page title and seed name (`Codex Web Run` →
+  `Codex Web Search`). The plugin id stays `mourey.codexrun` and the kind `mourey.codexrun.settings`, so
+  existing settings things keep working.
+- The model guidance for references now says result URLs can be used as `ref_id` with an OpenAI provider.
+
 ## [0.2.0]
 
 - **Works with an OpenAI provider as well as an OpenAI Codex provider.** The provider is picked among

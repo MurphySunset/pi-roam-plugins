@@ -14,10 +14,10 @@ export const messages = webPlugin.messages({
 		actions: (count: number) => count + " actions",
 		more: (count: number) => count + " more",
 		sources: (count: number) => count + " sources",
-		kindTitle: "Codex Web Run",
+		kindTitle: "Codex Web Search",
 		tickUse: "Use",
 		tickConfigure: "Configure",
-		enabled: "Enable Codex Web Run",
+		enabled: "Enable Codex Web Search",
 		model: "Search model",
 		modelNote:
 			"The model that runs searches, through the OpenAI Codex or OpenAI provider, such as gpt-6-luna.",
