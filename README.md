@@ -6,7 +6,9 @@ Plugin Pi Roam `roam.autoname` : nomme automatiquement les sessions et permet de
 - **Régénération à la demande** : clic droit sur une session dans la barre latérale Coding → « Auto rename ». Le plugin relit la conversation (8 000 caractères maximum) et remplace le titre.
 - **Choix du modèle** : **Pi Settings → Auto rename** (réservé au propriétaire du Pi). Le sélecteur de modèle natif permet de choisir le fournisseur, le modèle et le niveau de réflexion. Ce modèle sert à la génération automatique et à la régénération ; le réglage est global à ce Pi.
 - Les titres suivent la langue de la conversation. La régénération manuelle remplace le titre courant, y compris un titre choisi à la main ; la génération automatique ne touche pas à un titre modifié à la main.
-- Les requêtes passent par les fournisseurs Pi configurés ; les clés ne quittent pas le serveur. Les fournisseurs à configuration de connexion personnalisée ne sont pas encore acceptés par ce code.
+- **OpenAI Codex** : sélectionnez votre connexion `openai-codex` dans le même sélecteur. Le worker utilise le fournisseur Pi Roam et son autorisation pour le modèle choisi, sans clé supplémentaire ni processus externe.
+
+La version 0.2.0 utilise le contrat interne `pi.providers.worker-definitions` v1 pour obtenir la révision exigée par les fournisseurs configurés. Testé avec Pi Roam 1.11 et 1.12 ; vérifier ce contrat lors des mises à jour de Pi Roam.
 
 ## Installation
 

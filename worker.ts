@@ -29,7 +29,7 @@ import {
 	type ModelChoice,
 	saidParts,
 } from "@earendil-works/pi-roam/v1/harness";
-import { ModelProvider, SessionModels } from "@earendil-works/pi-roam/v1/providers";
+import { ModelProvider } from "@earendil-works/pi-roam/v1/providers";
 import {
 	type Api,
 	type AssistantMessage,
@@ -55,6 +55,7 @@ import {
 import { ModelProviderCode } from "@earendil-works/pi-roam/v1/worker/providers";
 import { AutoNameSession, AutoNameWorker, type RenameAnswer } from "./contract.ts";
 import { messages } from "./messages.ts";
+import { WorkerDefinitions } from "./worker-definitions.ts";
 import { roamAutoNamePlugin } from "./plugin.ts";
 
 type Held = InterfaceHeld<typeof ModelProvider>;
@@ -217,27 +218,22 @@ export default defineFacet((host, facet) => {
 			});
 		}
 		const provider: Provider = await entry.load();
-		const models = await root.get(SessionModels, { workspace: session, agents: "own" });
+		const models = await root.get(WorkerDefinitions, { workspace: session });
 		let definition: unknown;
 		let auth: Awaited<ReturnType<NonNullable<Held["ref"]["authorize"]>>>;
 		try {
-			definition = await models.definition!({ provider: choice.provider, model: choice.model }, root);
+			const found = await models.definition!({ provider: choice.provider, model: choice.model }, root);
 			const authorize = held.ref.authorize;
 			if (authorize === undefined) {
 				throw invalid("args", `roam-autoname: model provider ${choice.provider} cannot be used here`, {
 					message: messages.message("modelUnavailable"),
 				});
 			}
-			try {
-				auth = await authorize!({}, root);
-			} catch (error) {
-				if ((error as { readonly code?: unknown }).code === "pi.providers.needs-model") {
-					throw invalid("args", "roam-autoname: this model provider has a custom configuration", {
-						message: messages.message("providerConfigured"),
-					});
-				}
-				throw error;
-			}
+			definition = found.definition;
+			auth = await authorize(
+				found.kind === "bound" ? { model: choice.model, revision: found.revision } : {},
+				root,
+			);
 		} finally {
 			models.release();
 		}
@@ -258,6 +254,7 @@ export default defineFacet((host, facet) => {
 		]);
 		const secrets = [
 			...(auth.auth.apiKey === undefined ? [] : [auth.auth.apiKey]),
+			...Object.values(model.headers ?? {}).filter((value): value is string => typeof value === "string"),
 			...Object.values(auth.auth.headers ?? {}).filter((value): value is string => typeof value === "string"),
 		];
 		let message: AssistantMessage;

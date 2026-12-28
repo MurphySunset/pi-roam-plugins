@@ -20,8 +20,6 @@ export const messages = roamAutoNamePlugin.messages({
 		notReady: "The page is not ready to rename conversations yet.",
 		modelUnavailable:
 			"The configured model is not available here. Choose another one in Pi Settings under Auto rename.",
-		providerConfigured:
-			"Auto rename can't ask this model provider yet: it has a custom connection configuration. Choose a model from a provider without one.",
 		modelFailed: (detail: string) => `The configured model didn't answer with a title: ${detail}`,
 		emptyTitle: "The configured model returned an empty title.",
 		renameFailed: "Couldn't rename this conversation.",
@@ -41,8 +39,6 @@ export const messages = roamAutoNamePlugin.messages({
 		noModel: "尚未为自动重命名配置模型。请在 Pi 设置的“自动重命名”中选择一个模型。",
 		notReady: "页面尚未准备好重命名对话。",
 		modelUnavailable: "配置的模型在此处不可用。请在 Pi 设置的“自动重命名”中换一个模型。",
-		providerConfigured:
-			"自动重命名暂时无法使用这个模型供应商：它带有自定义连接配置。请选择未自定义配置的供应商的模型。",
 		modelFailed: (detail: string) => `配置的模型没有返回标题：${detail}`,
 		emptyTitle: "配置的模型返回了空标题。",
 		renameFailed: "无法重命名这个对话。",

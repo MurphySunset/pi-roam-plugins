@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "roam.autoname",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"title": "Roam Auto Name",
 	"description": "Nomme automatiquement les sessions avec un modèle choisi, et permet de régénérer le titre depuis le menu contextuel « Auto rename ».",
 	"requires": ["pi.providers", "pi.sessions", "pi.coding"]
