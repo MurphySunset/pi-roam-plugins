@@ -1,7 +1,7 @@
 {
 	"name": "pi-codex-websearch",
-	"version": "0.1.0",
-	"description": "Codex Web Run for Pi Roam 1.10: web and image search, opening pages and following links through the Codex subscription, for any conversation model. Derived from IgorWarzocha/howaboua-agent-stuff (roam/plugins/codex-web-run).",
+	"version": "0.2.0",
+	"description": "Codex Web Run for Pi Roam: web and image search, opening pages and following links through an OpenAI Codex provider, and hosted web search through an OpenAI provider, for any conversation model. Derived from IgorWarzocha/howaboua-agent-stuff (roam/plugins/codex-web-run).",
 	"type": "module",
 	"license": "MIT",
 	"repository": {

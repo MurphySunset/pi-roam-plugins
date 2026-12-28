@@ -27,14 +27,15 @@ export function accountIdFromAuth(
 const CODEX_TOOL_ORIGINATOR = "codex_cli_rs";
 
 export function codexToolProviderHeaders(
-	provider: { token: string; accountId: string },
+	provider: { token: string; accountId?: string | undefined },
 	terminal = process.env["TERM_PROGRAM"]?.trim() ||
 		process.env["TERM"]?.trim() ||
 		"unknown",
 ): Headers {
 	const headers = new Headers();
 	headers.set("Authorization", "Bearer " + provider.token);
-	headers.set("ChatGPT-Account-ID", provider.accountId);
+	if (provider.accountId)
+		headers.set("ChatGPT-Account-ID", provider.accountId);
 	headers.set("originator", CODEX_TOOL_ORIGINATOR);
 	headers.set("User-Agent", codexUserAgent(terminal));
 	headers.set("version", "0.0.0");

@@ -25,13 +25,14 @@ import {
 	type InterfaceHeld,
 	thingHarness,
 } from "@earendil-works/pi-roam/v1/worker/harness";
-import { authorizeCodex } from "./auth.ts";
+import { authorizeSearch } from "./auth.ts";
 import { WorkerRuntime } from "@earendil-works/pi-roam/v1/worker";
 import { WebSettingsKind } from "./contract.ts";
 import { webPlugin } from "./plugin.ts";
 import { ProviderDoc } from "@earendil-works/pi-roam/v1/worker";
 import { ChatGptCloudflareCookieStore } from "./shared/codex-http/cloudflare-cookies.ts";
 import { search } from "./search.ts";
+import { hostedSearch } from "./shared/openai-search.ts";
 import { WEB_SEARCH_MAX_RESPONSE_BYTES } from "./shared/request.ts";
 import { sources } from "./sources/links.ts";
 import { activity } from "./sources/activity.ts";
@@ -110,43 +111,51 @@ export default defineFacet((host) => {
 				},
 				async execute(args, api, context) {
 					context.abortSignal?.throwIfAborted();
-					const provider = await authorizeCodex(
+					const authorization = await authorizeSearch(
 						providers,
 						api,
 						context,
 						use.model.value,
 						workspace,
 					);
-					const state = await api.snapshot(
-						ProviderDoc,
-						api.conversationId,
-						context,
-					);
-					const sessionId =
-						state?.sessionId ??
-						(await api.commit(
-							async (tx) =>
-								(await tx.doc(ProviderDoc, api.conversationId)).sessionId,
+					let result;
+					if (authorization.kind === "codex") {
+						// An OpenAI Codex provider: the Codex search route (search, images, page navigation).
+						const state = await api.snapshot(
+							ProviderDoc,
+							api.conversationId,
 							context,
-						));
-					const key = JSON.stringify([
-						provider.providerId,
-						provider.accountId,
-						provider.searchUrl,
-					]);
-					let jar = jars.get(key);
-					if (!jar) {
-						jar = new ChatGptCloudflareCookieStore();
-						jars.set(key, jar);
+						);
+						const sessionId =
+							state?.sessionId ??
+							(await api.commit(
+								async (tx) =>
+									(await tx.doc(ProviderDoc, api.conversationId)).sessionId,
+								context,
+							));
+						const key = JSON.stringify([
+							authorization.providerId,
+							authorization.accountId,
+							authorization.searchUrl,
+						]);
+						let jar = jars.get(key);
+						if (!jar) {
+							jar = new ChatGptCloudflareCookieStore();
+							jars.set(key, jar);
+						}
+						result = await search(
+							args,
+							sessionId,
+							use.model.value,
+							authorization,
+							jar,
+							context,
+						);
+					} else {
+						// An OpenAI provider: hosted web_search on the Responses API.
+						result = await hostedSearch(args, authorization, context);
 					}
-					const { text, details } = await search(
-						args,
-						sessionId,
-						use.model.value,
-						provider,
-						jar,
-						context,
-					);
+					const { text, details } = result;
 					return {
 						output: [{ type: "text" as const, text }],
 						structuredOutput: details,

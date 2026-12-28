@@ -1,7 +1,8 @@
 # Codex Web Run
 
-Web search through Codex, for any model. The agent searches the web and images, opens pages, follows links and finds
-text in them. One tool, `mourey__codexrun__settings__run` in code mode.
+Web search through your OpenAI sign-in, for any model. With an OpenAI Codex provider the agent searches the web and
+images, opens pages, follows links and finds text in them. With an OpenAI provider (Sign in with ChatGPT, or an API
+key) it runs hosted web search on the Responses API. One tool, `mourey__codexrun__settings__run` in code mode.
 
 This is a standalone adaptation of [Codex Web Run](https://github.com/IgorWarzocha/howaboua-agent-stuff/tree/main/roam/plugins/codex-web-run)
 by Igor Warzocha (`howaboua.web` 0.1.0) for **Pi Roam 1.10**: MIT licence, original code kept as is, only the points
@@ -9,17 +10,25 @@ listed below changed.
 
 ## What it does
 
-- Works whatever model the conversation uses: the search runs on a Codex model of your choice through your ChatGPT
-  subscription, using the OpenAI Codex sign-in already connected in Pi Roam. It counts towards your ChatGPT
-  subscription.
-- Commands: `search_query` (web search), `image_query` (image search), `open` (open a result or a URL), `click`
-  (follow a link in a page), `find` (find text in a page). Results come with sources you can check.
+- Works whatever model the conversation uses: the search runs on a model of your choice (default `gpt-6-luna`),
+  through the OpenAI sign-in already connected in Pi Roam. It counts towards your ChatGPT subscription or OpenAI API
+  account.
+- Two routes, picked by the model provider held with `Use`:
+  - **OpenAI Codex provider** (ChatGPT Plus/Pro; preferred when both exist): the Codex search route at
+    `chatgpt.com`. Commands: `search_query` (web search), `image_query` (image search), `open` (open a result or a
+    URL), `click` (follow a link in a page), `find` (find text in a page).
+  - **OpenAI provider** (Sign in with ChatGPT, or an OpenAI API key): hosted `web_search` on the OpenAI Responses API
+    at `api.openai.com`. Only `search_query` runs there (`q`, `recency`, `domains`, `response_length`,
+    `settings.search_context_size`); `image_query`, `open`, `click` and `find` answer with an error saying they need
+    an OpenAI Codex provider.
+- Results come with sources you can check.
 
 ## Requirements
 
 - Pi Roam 1.10 or later.
-- An OpenAI Codex model provider connected in Pi Roam (OAuth sign-in), with `Use` granted to the agent.
-- The search model (default `gpt-6-luna`) must be available to your account. Change it in the plugin's settings.
+- An OpenAI Codex or OpenAI model provider connected in Pi Roam, with `Use` granted to the agent.
+- The search model (default `gpt-6-luna`) must be available to that provider's account. Change it in the plugin's
+  settings.
 
 ## Install
 
@@ -34,12 +43,17 @@ add it from the New menu and pick the search model. Its `enabled` switch turns t
 
 ## Data and network
 
-The plugin sends its search requests to `https://chatgpt.com/backend-api/codex/alpha/search` (the ChatGPT backend
-route Codex itself uses), authenticated with the Codex provider's OAuth token. Redirects are limited to ChatGPT, and
-response cookies are kept in memory for `chatgpt.com` only. No other host is contacted, and nothing is sent anywhere
-else.
+- Through an OpenAI Codex provider, the plugin sends its search requests to
+  `https://chatgpt.com/backend-api/codex/alpha/search` (the ChatGPT backend route Codex itself uses), authenticated
+  with the Codex provider's OAuth token. Redirects are limited to ChatGPT, and response cookies are kept in memory for
+  `chatgpt.com` only.
+- Through an OpenAI provider, it sends them to `https://api.openai.com/v1/responses` with the provider's credential
+  as `Authorization: Bearer` and the hosted `web_search` tool. A redirect never replays the request body or the
+  credential to another origin.
 
-Send only public queries: the query text and any URLs you ask to open leave the machine for ChatGPT.
+No other host is contacted, and nothing is sent anywhere else.
+
+Send only public queries: the query text and the sources asked for leave the machine for OpenAI.
 
 ## Differences from the original 0.1.0
 
