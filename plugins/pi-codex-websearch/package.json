@@ -1,0 +1,30 @@
+{
+	"name": "pi-codex-websearch",
+	"version": "0.3.0",
+	"description": "Codex Web Search for Pi Roam: web and image search, opening pages and following links through an OpenAI Codex provider, and hosted web search plus page fetching through an OpenAI provider, for any conversation model. Derived from IgorWarzocha/howaboua-agent-stuff (roam/plugins/codex-web-run).",
+	"type": "module",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/MurphySunset/pi-codex-websearch.git"
+	},
+	"author": "Igor Warzocha (original); adaptation maintained by Baptiste Mourey",
+	"keywords": [
+		"pi-roam",
+		"web",
+		"codex",
+		"search"
+	],
+	"exports": {
+		"./contract": "./contract.ts"
+	},
+	"engines": {
+		"node": ">=26.15.1"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	}
+}
