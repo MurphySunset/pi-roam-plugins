@@ -1,0 +1,23 @@
+{
+  "name": "pi-gpt-system-prompt",
+  "version": "1.2.0",
+  "private": true,
+  "pi": {
+    "extensions": [
+      "./extension.ts"
+    ]
+  },
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs",
+    "test": "node --test extension.test.mjs"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-roam": "^1.10.0"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-roam": {
+      "optional": true
+    }
+  }
+}
