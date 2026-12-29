@@ -1,0 +1,1 @@
+Développer ici plutôt que dans les anciens clones. Conserver les identifiants plugin.json et les licences. À chaque ajout ou déplacement, mettre à jour chord.plugins et le tableau du README. Lancer pi-roam plugin check . à la racine et les tests adaptés dans le dossier du plugin modifié. Ne pas versionner de secrets ni de données d’exécution.
