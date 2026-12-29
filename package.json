@@ -9,7 +9,8 @@
       "plugins/pi-gpt-system-prompt",
       "plugins/pi-roam-autoname",
       "plugins/pi-subscriptions-quota/roam",
-      "plugins/pi-temp-sessions"
+      "plugins/pi-temp-sessions",
+      "plugins/pi-codex-imagegen"
     ]
   }
 }

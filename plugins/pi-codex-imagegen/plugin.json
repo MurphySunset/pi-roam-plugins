@@ -1,0 +1,13 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "mourey.imagegen",
+  "version": "0.1.0",
+  "title": "Codex Images",
+  "description": "Generate and edit PNG images using a ChatGPT subscription via Codex OAuth.",
+  "icon": "draw",
+  "requires": [
+    "pi.harness",
+    "pi.sessions",
+    "pi.providers"
+  ]
+}
