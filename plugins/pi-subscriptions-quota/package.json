@@ -1,0 +1,26 @@
+{
+  "name": "pi-subscriptions-quota",
+  "version": "0.3.0",
+  "description": "Codex and OpenCode Go usage quota displays for Pi and Pi Roam",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "codex",
+    "opencode-go",
+    "quota"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MurphySunset/pi-subscriptions-quota.git"
+  },
+  "homepage": "https://github.com/MurphySunset/pi-subscriptions-quota#readme",
+  "bugs": {
+    "url": "https://github.com/MurphySunset/pi-subscriptions-quota/issues"
+  },
+  "chord": {
+    "plugins": [
+      "./roam"
+    ]
+  }
+}
