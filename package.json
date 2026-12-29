@@ -10,7 +10,8 @@
       "plugins/pi-roam-autoname",
       "plugins/pi-subscriptions-quota/roam",
       "plugins/pi-temp-sessions",
-      "plugins/pi-codex-imagegen"
+      "plugins/pi-codex-imagegen",
+      "plugins/pi-inline-media"
     ]
   }
 }

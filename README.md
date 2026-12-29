@@ -7,6 +7,7 @@ Dépôt privé de référence pour le développement. `package.json` déclare le
 | local.alerts | local.alerts | copie locale Windows |
 | pi-codex-websearch | mourey.codexrun | MurphySunset/pi-codex-websearch |
 | pi-codex-imagegen | mourey.imagegen | Igor Warzocha, adaptation Codex OAuth uniquement (MIT) |
+| pi-inline-media | mourey.inline-media | Aperçus Markdown locaux, interface uniquement |
 | pi-gpt-system-prompt | murphysunset.guidance | MurphySunset/pi-gpt-system-prompt |
 | pi-roam-autoname | roam.autoname | MurphySunset/pi-roam-autoname |
 | pi-subscriptions-quota/roam | mourey.subscriptions-quota | MurphySunset/pi-subscriptions-quota |

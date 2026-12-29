@@ -1,0 +1,8 @@
+{
+	"name": "mourey.inline-media",
+	"title": "Inline Media",
+	"version": "0.1.0",
+	"description": "Preview local Markdown images below chat replies.",
+	"icon": "image",
+	"requires": ["pi.transcript", "pi.sessions", "pi.files"]
+}

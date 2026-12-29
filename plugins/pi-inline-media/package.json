@@ -1,0 +1,19 @@
+{
+	"name": "mourey-inline-media",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"description": "Preview local Markdown images below chat replies.",
+	"keywords": [
+		"pi-roam-plugin"
+	],
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.12.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-roam": "1.12.0"
+	},
+	"scripts": {
+		"test": "node --test test/*.mjs"
+	}
+}
