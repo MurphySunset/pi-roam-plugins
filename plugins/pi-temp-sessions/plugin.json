@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mourey.temp-sessions",
+	"version": "0.1.1",
+	"title": "Sessions temporaires",
+	"description": "Des sessions qui s'effacent d'elles-mêmes après 12 heures : une session marquée temporaire part toute seule, transcript compris."
+}
