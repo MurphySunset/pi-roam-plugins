@@ -13,6 +13,7 @@
       "plugins/pi-codex-imagegen",
       "plugins/pi-inline-media",
       "plugins/pi-model-filter",
+      "plugins/pi-woocommerce",
       "community/rcarmo.themes",
       "community/rcarmo.subscriptions"
     ]

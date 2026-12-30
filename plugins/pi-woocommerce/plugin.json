@@ -1,0 +1,8 @@
+{
+  "name": "mourey.woocommerce",
+  "title": "WooCommerce",
+  "version": "0.1.0",
+  "description": "Catalogue WooCommerce en lecture seule.",
+  "requires": ["pi.secrets", "pi.harness"],
+  "default": "off"
+}
