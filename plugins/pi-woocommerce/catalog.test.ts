@@ -125,11 +125,15 @@ test("Editor : lectures et écritures immédiates ; plus de file ni de decide su
     const id = await k.thingIn(k.pi,"Woo",{});
     const session = ids.session("woo");
     const place = await k.workspace(session);
-    await k.role(k.pi,id,{kind:"agent",session},"editor");
+    // Aucun rôle sur l'objet : l'agent tient operate et search de sa seule session (Editor de sa session, plafonné
+    // Participant sur l'objet qui vit au-dessus, le tick read l'accordant aux agents dès Participant).
     const grants = await k.granted({kind:"worker",session},place,id);
     assert.ok(grants.includes("operate"));
+    assert.ok(grants.includes("search"));
+    assert.ok(grants.includes("configured"));
+    assert.ok(!grants.includes("configure"));
+    assert.ok(!grants.includes("wordpress"));
     assert.ok(!grants.includes("decide"));
-    assert.ok(!grants.includes("queue"));
     const owner = (await k.things.persons(context))[0]!;
     await k.holding({kind:"person",person:owner.person,name:owner.name},k.pi,id, async (ref,ctx) => {
       await ref.configure!({key:`ck_${"0".repeat(40)}`,secret:`cs_${"1".repeat(40)}`},ctx);

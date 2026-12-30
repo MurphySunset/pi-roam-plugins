@@ -40,9 +40,20 @@ const CatalogV3 = woo.thing("catalog", {
  * Version 4: the confirmation queue and `decide` leave the object. The worker's gate on the `manage` tool raises an
  * approval request instead (its card under the call, its row in the Inbox) and parks the call until a person answers.
  */
-export const Catalog = CatalogV3.evolve((e) =>
+export const CatalogV4 = CatalogV3.evolve((e) =>
 	e.removeState("queue").removeMethod("decide").changeTick("review", { gives: ["history"] }),
 );
+
+/**
+ * Version 5: the `read` tick asks Participant of a session's agents, Editor of people. A session's own agents are
+ * Editor of their session, and a thing living above a session gives them Participant through it ("a thing from above":
+ * `max(min(role at the session, Participant), role where the thing lives)`): put the object at Global (Pi) or any
+ * place above the sessions and every session's agents manage the shop without a role on the object, while configuring
+ * it (`setup`: checking and saving the credentials) stays Admin's.
+ */
+export const Catalog = CatalogV4.evolve((e) => e, {
+	atLeast: { read: { people: "editor", agents: "participant" } },
+});
 
 /**
  * Run a sensitive operation (delete, batch, refund) on the shop? A person in the session (Participant or above)
