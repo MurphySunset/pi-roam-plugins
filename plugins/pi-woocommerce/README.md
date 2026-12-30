@@ -1,4 +1,4 @@
-# WooCommerce · Pi Roam
+# WooCommerce
 
 Connecteur pour www.cafes-querry.com, API REST wc/v3 existante. Aucune extension WordPress. Désactivé par défaut à la première installation.
 
@@ -6,7 +6,7 @@ Connecteur pour www.cafes-querry.com, API REST wc/v3 existante. Aucune extension
 
 1. `pi-roam plugin update git:github.com/MurphySunset/pi-roam-plugins@main` puis, si nécessaire, `pi-roam plugin on mourey.woocommerce`.
 2. Créer un objet WooCommerce dans un espace réservé à l’équipe. Vérifier les droits hérités : **dès la 0.2, Editor sur cet objet permet la gestion**, sous réserve des capacités de la clé. Dans Partager, donner également Editor sur l’objet aux agents des sessions concernées : depuis un espace parent, leur rôle hérité est normalement plafonné à Participant. Ne pas partager les sessions avec des tiers.
-3. Le propriétaire saisit dans la vue WooCommerce une paire REST dédiée en lecture/écriture liée à un compte de gestion de boutique. Ne pas transmettre de clé dans une conversation. Le coffre pi.secrets garde les valeurs et l’objet garde le jeton opaque. Révoquer les anciennes clés chez WooCommerce, y compris après suppression de l’objet. Un shell sous le compte du serveur ou un autre plugin serveur n’est pas isolé du coffre : réserver la machine à des personnes de confiance.
+3. Dans la vue WooCommerce → Compte WordPress, le propriétaire saisit l’identifiant du compte dédié et son mot de passe d’application (24 caractères, espaces acceptés), jamais le mot de passe de connexion. « Tester et enregistrer dans le coffre » contrôle WordPress users/me, puis la lecture des produits et commandes WooCommerce avant remplacement. Aucune écriture de test. Une paire REST WooCommerce reste utilisable sous « Autre méthode ». Une seule authentification active par objet. Ne pas transmettre de clé dans une conversation. Le coffre pi.secrets garde les valeurs et l’objet garde le jeton opaque. Révoquer les anciens accès dans le profil WordPress ou chez WooCommerce, y compris après suppression de l’objet. Un shell sous le compte du serveur ou un autre plugin serveur n’est pas isolé du coffre : réserver la machine à des personnes de confiance.
 4. Demander à l’agent de lister les produits, puis les commandes. Pour vérifier l’écriture, utiliser un produit de test en brouillon. Une clé en lecture seule n’est pas promue lors de la mise à jour.
 
 ## Gestion

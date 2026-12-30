@@ -3,7 +3,7 @@ import { execute, Invalid, plan } from "./operations.ts";
 import { callerKeyOf, defineFacet, forbidden, str, arr, obj, type Static } from "@earendil-works/pi-roam/v1";
 import { OwnerAccess, thingServer } from "@earendil-works/pi-roam/v1/server";
 import { Secrets, withSecret } from "@earendil-works/pi-roam/v1/server/secrets";
-import { credential, search } from "./catalog.ts";
+import { credential, search, ConnectionError, verifyWordpress, wordpressCredential } from "./catalog.ts";
 import { Catalog, Pending } from "./contract.ts";
 import { woo } from "./plugin.ts";
 
@@ -86,6 +86,25 @@ export default defineFacet(host => {
           await ledger.update(l => ({ queue:l.queue, history:[resultLine,...l.history].slice(0,200) }),ctx);
           if (failed) throw forbidden(`${outcome}. Vérifier la boutique avant toute nouvelle tentative.`);
           return null;
+        },
+        wordpress: async ({ login, password }, ctx) => {
+          if (caller.kind !== "person" || !(await ctx.get(OwnerAccess, { callerKey: callerKeyOf(caller) })).owner.value)
+            throw forbidden("Configuration réservée au propriétaire.");
+          let value: Uint8Array | undefined;
+          try {
+            value = wordpressCredential(login, password);
+            await verifyWordpress(value);
+            const vault = await ctx.get(Secrets, {});
+            const current = token.value.value;
+            if (current) return await vault.replace({ thing, token: current, value }, ctx);
+            const id = await vault.put({ thing, value }, ctx);
+            return await token.update(old => {
+              if (old) throw forbidden("Configuration concurrente.");
+              return id;
+            }, ctx);
+          } catch (e) {
+            throw forbidden(e instanceof ConnectionError ? e.message : "Enregistrement dans le coffre impossible.");
+          } finally { value?.fill(0); }
         },
         configure: async ({ key, secret }, ctx) => {
           if (caller.kind !== "person" || !(await ctx.get(OwnerAccess, { callerKey: callerKeyOf(caller) })).owner.value)

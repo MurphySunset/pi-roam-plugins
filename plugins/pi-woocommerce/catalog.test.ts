@@ -40,10 +40,12 @@ test("un Editor ne peut pas configurer ni interroger sans clé", async () => {
       assert.equal(ref.configured!.value, false);
       await assert.rejects(ref.search!({ query: "abc" }, ctx), /non configuré/);
       assert.equal(ref.configure, undefined);
+      assert.equal(ref.wordpress, undefined);
     });
     await k.role(k.pi, id, { kind: "person", person: person.person }, "admin");
     await k.holding(person, k.pi, id, async (ref, ctx) => {
       await assert.rejects(ref.configure!({ key: "", secret: "" }, ctx), /propriétaire/);
+      await assert.rejects(ref.wordpress!({login:"agent",password:""},ctx), /propriétaire/);
     });
   } finally { await k.close(); }
 });
@@ -114,6 +116,65 @@ test("Editor : statut immédiat, suppression en attente et validation unique", a
       await ref.decide!(decision,ctx);
       await assert.rejects(ref.decide!(decision,ctx));
       assert.equal(http.mock.callCount(),2);
+    });
+  } finally { await k.close(); }
+});
+
+import { verifyWordpress, wordpressCredential } from "./catalog.ts";
+const example = Array(6).fill("aB12").join(" ");
+test("WordPress : espaces retirés et trois GET bornés", async () => {
+  const value = wordpressCredential(" agent ",example);
+  assert.equal(value.toString(),`agent:${"aB12".repeat(6)}`);
+  assert.throws(() => wordpressCredential("a:b",example));
+  assert.throws(() => wordpressCredential("agent","short"));
+  const urls: string[] = [];
+  await verifyWordpress(value, async (input,init) => {
+    assert.equal(init?.method,"GET");
+    assert.equal(init?.redirect,"error");
+    assert.equal(new Headers(init?.headers).get("Authorization"),`Basic ${value.toString("base64")}`);
+    const url = new URL(String(input));
+    assert.equal(url.origin,"https://www.cafes-querry.com");
+    assert.equal(url.searchParams.get("_fields"),"id");
+    urls.push(url.pathname);
+    return Response.json(urls.length === 1 ? {id:123} : []);
+  });
+  assert.deepEqual(urls,["/wp-json/wp/v2/users/me","/wp-json/wc/v3/products","/wp-json/wc/v3/orders"]);
+});
+test("WordPress : refus WooCommerce sans divulgation ni remplacement, puis authentification de la boutique", async t => {
+  const root = fileURLToPath(new URL("./", import.meta.url));
+  let saved = "";
+  const unused = async (): Promise<never> => {throw Error("unused");};
+  const vault = defineFacet(host => host.serve(Secrets, () => ({
+    put: async ({value}) => {saved = Buffer.from(value).toString(); return "mock";},
+    get: async () => new Uint8Array(Buffer.from(saved)),
+    replace: async ({value}) => {saved = Buffer.from(value).toString(); return null;}, remove: unused,
+    keepOnly: unused, seal: unused, unseal: unused, stageRecoveryKey: unused, unstageRecoveryKey: unused,
+  })));
+  let denied = true;
+  t.mock.method(globalThis,"fetch",async (input:unknown,init:RequestInit) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/me")) return Response.json({id:123});
+    if (url.pathname.endsWith("/orders") && denied) return new Response("private",{status:403});
+    if (url.pathname.endsWith("/42")) {
+      assert.equal(new Headers(init.headers).get("Authorization"),`Basic ${Buffer.from(saved).toString("base64")}`);
+      return Response.json({id:42});
+    }
+    return Response.json([]);
+  });
+  const k = await kindServer({name:woo.name,root,server},Catalog,context,[{name:"pi.secrets",facet:vault}]);
+  try {
+    const id = await k.thingIn(k.pi,"Woo",{});
+    const owner = (await k.things.persons(context))[0]!;
+    await k.holding({kind:"person",person:owner.person,name:owner.name},k.pi,id, async (ref,ctx) => {
+      await ref.configure!({key:`ck_${"0".repeat(40)}`,secret:`cs_${"1".repeat(40)}`},ctx);
+      const old = saved;
+      const credentials = {login:"agent",password:example};
+      await assert.rejects(ref.wordpress!(credentials,ctx), e => /commandes : HTTP 403/.test(String(e)) && !String(e).includes("private"));
+      assert.equal(saved,old);
+      denied = false;
+      await ref.wordpress!(credentials,ctx);
+      assert.equal(saved,`agent:${"aB12".repeat(6)}`);
+      assert.equal(await ref.operate!({request:'{"resource":"orders","action":"get","id":42}'},ctx),'{"id":42}');
     });
   } finally { await k.close(); }
 });
