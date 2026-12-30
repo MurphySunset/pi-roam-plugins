@@ -1,0 +1,35 @@
+/* The WooCommerce view (web.tsx) and its approval form. Elanor's tokens only. */
+
+/* The view's column: the width of a kind's Settings face, its rows and headings on the one grid. */
+.face {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	inline-size: 100%;
+	max-inline-size: 40rem;
+	margin-inline: auto;
+	padding-block-end: var(--semantic-dimension-space-padding-xx-large);
+	box-sizing: border-box;
+}
+
+/* The warnings a request carries (one per line), in the negative text colour. */
+.warning {
+	margin: 0;
+	white-space: pre-line;
+	color: var(--semantic-color-text-negative);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* The request a person confirms, as the agent sent it: code type, selectable. */
+.payload {
+	margin: 0;
+	padding: var(--semantic-dimension-space-padding-small);
+	border: var(--semantic-dimension-border-width-small) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-code-secondary);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	-webkit-user-select: text;
+	user-select: text;
+}

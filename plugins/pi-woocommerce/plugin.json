@@ -1,8 +1,11 @@
 {
   "name": "mourey.woocommerce",
   "title": "WooCommerce",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Gestion WooCommerce avec journal et validation des opérations sensibles.",
-  "requires": ["pi.secrets", "pi.harness"],
+  "requires": [
+    "pi.secrets",
+    "pi.harness"
+  ],
   "default": "off"
 }

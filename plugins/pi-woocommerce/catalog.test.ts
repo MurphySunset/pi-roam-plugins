@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { kindServer, ids } from "@earendil-works/pi-roam/v1/testing";
 import { credential, search } from "./catalog.ts";
-import { Catalog } from "./contract.ts";
+import { Catalog, WooApproval } from "./contract.ts";
+import { approvalOf } from "./approval.ts";
 import server from "./server.ts";
 import { woo } from "./plugin.ts";
 
@@ -85,7 +86,33 @@ test("refus de routes, champs et identifiants non autorisés", () => {
 
 import { defineFacet } from "@earendil-works/pi-roam/v1";
 import { Secrets } from "@earendil-works/pi-roam/v1/server/secrets";
-test("Editor : statut immédiat, suppression en attente et validation unique", async t => {
+test("approbation : résumé, avertissements et requête des seules opérations sensibles", () => {
+  assert.equal(approvalOf(JSON.stringify({ resource: "orders", action: "list" })), undefined);
+  assert.equal(approvalOf(JSON.stringify({ resource: "products", action: "update", id: 1, data: { name: "Café" } })), undefined);
+  assert.equal(approvalOf("not json"), undefined);
+  assert.equal(approvalOf(undefined), undefined);
+  const del = approvalOf(JSON.stringify({ resource: "products", action: "delete", id: 218 }));
+  assert.equal(del?.summary, "Supprimer le produit #218");
+  assert.match(del?.warning ?? "", /irréversible/);
+  assert.match(del?.payload ?? "", /"id": 218/);
+  const refund = approvalOf(JSON.stringify({ resource: "refunds", action: "create", parent: 10542, data: { amount: "24.90", reason: "Colis endommagé", api_refund: true } }));
+  assert.equal(refund?.summary, "Rembourser la commande #10542 (24.90 €)");
+  assert.match(refund?.warning ?? "", /passerelle/);
+  const manual = approvalOf(JSON.stringify({ resource: "refunds", action: "create", parent: 10542, data: { amount: "24.90", reason: "Geste", api_refund: false } }));
+  assert.match(manual?.warning ?? "", /aucun virement/);
+  const batch = approvalOf(JSON.stringify({ resource: "orders", action: "batch", data: [{ id: 1, status: "completed" }, { id: 2, status: "processing" }] }));
+  assert.equal(batch?.summary, "Modifier 2 commandes en lot");
+  assert.match(batch?.warning ?? "", /Lot non atomique/);
+  assert.match(batch?.warning ?? "", /e-mails/);
+  // La demande : levée par les agents d'une session, répondue par une personne de la session, le règlement réveille l'appel.
+  assert.equal(WooApproval.raisedBy, "agents");
+  assert.equal(WooApproval.workerRaise, true);
+  assert.equal(WooApproval.notice, false);
+  assert.equal(WooApproval.atLeast, "participant");
+  assert.equal(WooApproval.describeInput({ summary: "Supprimer le produit #218", warning: "", payload: "{}" }), "Supprimer le produit #218");
+});
+
+test("Editor : lectures et écritures immédiates ; plus de file ni de decide sur l'objet", async t => {
   const root = fileURLToPath(new URL("./", import.meta.url));
   const unused = async (): Promise<never> => {throw Error("unused");};
   const vault = defineFacet(host => host.serve(Secrets, () => ({
@@ -102,22 +129,28 @@ test("Editor : statut immédiat, suppression en attente et validation unique", a
     const grants = await k.granted({kind:"worker",session},place,id);
     assert.ok(grants.includes("operate"));
     assert.ok(!grants.includes("decide"));
+    assert.ok(!grants.includes("queue"));
     const owner = (await k.things.persons(context))[0]!;
     await k.holding({kind:"person",person:owner.person,name:owner.name},k.pi,id, async (ref,ctx) => {
       await ref.configure!({key:`ck_${"0".repeat(40)}`,secret:`cs_${"1".repeat(40)}`},ctx);
     });
     const person = await k.person("Editor");
     await k.holding(person,k.pi,id,async (ref,ctx) => {
+      assert.ok(!("decide" in ref));
       await ref.operate!({request:JSON.stringify({resource:"orders",action:"update",id:42,data:{status:"completed"}})},ctx);
       assert.equal(http.mock.callCount(),1);
       const response = await ref.operate!({request:JSON.stringify({resource:"orders",action:"delete",id:42})},ctx);
-      assert.equal(http.mock.callCount(),1);
-      const decision = { id: response.match(/[0-9a-f-]{36}/)![0], approve:true };
-      await ref.decide!(decision,ctx);
-      await assert.rejects(ref.decide!(decision,ctx));
+      assert.deepEqual(JSON.parse(response), { id: 42, status: "completed" });
       assert.equal(http.mock.callCount(),2);
     });
   } finally { await k.close(); }
+});
+
+import { migrateLedger } from "./server.ts";
+test("journal : la file de la version 1 est retirée, l'historique reste", () => {
+  assert.deepEqual(migrateLedger({ queue: [{ id: "x" }], history: ["a", "b"] }, 1), { history: ["a", "b"] });
+  assert.deepEqual(migrateLedger({}, 1), { history: [] });
+  assert.deepEqual(migrateLedger(null, 1), { history: [] });
 });
 
 import { verifyWordpress, wordpressCredential } from "./catalog.ts";
