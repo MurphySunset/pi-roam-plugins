@@ -1,8 +1,8 @@
 {
   "name": "mourey.woocommerce",
   "title": "WooCommerce",
-  "version": "0.1.0",
-  "description": "Catalogue WooCommerce en lecture seule.",
+  "version": "0.2.0",
+  "description": "Gestion WooCommerce avec journal et validation des opérations sensibles.",
   "requires": ["pi.secrets", "pi.harness"],
   "default": "off"
 }
