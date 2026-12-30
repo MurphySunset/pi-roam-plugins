@@ -2,6 +2,7 @@
 // request a person answers before a sensitive operation runs.
 
 import { admin, arr, bool, editor, int, method, obj, participant, str } from "@earendil-works/pi-roam/v1";
+import { MAX_REQUEST } from "./limits.ts";
 import { messages } from "./messages.ts";
 import { woo } from "./plugin.ts";
 
@@ -51,9 +52,14 @@ export const CatalogV4 = CatalogV3.evolve((e) =>
  * place above the sessions and every session's agents manage the shop without a role on the object, while configuring
  * it (`setup`: checking and saving the credentials) stays Admin's.
  */
-export const Catalog = CatalogV4.evolve((e) => e, {
+export const CatalogV5 = CatalogV4.evolve((e) => e, {
 	atLeast: { read: { people: "editor", agents: "participant" } },
 });
+
+/**
+ * Version 6: `operate` takes a generic WordPress/WooCommerce REST request (method, path, query, body, file) up to 1 MB.
+ */
+export const Catalog = CatalogV5.evolve((e) => e.args("operate", obj({ request: str({ max: MAX_REQUEST }) })));
 
 /**
  * Run a sensitive operation (delete, batch, refund) on the shop? A person in the session (Participant or above)

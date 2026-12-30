@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { kindServer, ids } from "@earendil-works/pi-roam/v1/testing";
+import { approvalOf } from "./approval.ts";
 import { credential, search } from "./catalog.ts";
 import { Catalog, WooApproval } from "./contract.ts";
-import { approvalOf } from "./approval.ts";
+import { execute, Invalid, plan } from "./operations.ts";
 import server from "./server.ts";
 import { woo } from "./plugin.ts";
 
@@ -51,57 +55,108 @@ test("un Editor ne peut pas configurer ni interroger sans clé", async () => {
   } finally { await k.close(); }
 });
 
-import { execute, plan } from "./operations.ts";
-const op = (resource:string, action:string, args = {}) => plan(JSON.stringify({ resource, action, ...args }));
-test("opérations courantes immédiates, routes bornées", async () => {
-  const product = op("products","create",{data:{name:"Café",images:[{id:1}],regular_price:"12.50"}});
-  assert.equal(product.confirm,false);
-  assert.equal(JSON.parse(product.body!).status,"draft");
-  const status = op("orders","update",{id:42,data:{status:"completed"}});
-  assert.equal(status.confirm,false);
-  assert.equal(status.method,"PUT");
-  assert.equal(status.url.pathname,"/wp-json/wc/v3/orders/42");
-  const result = await execute(status,bytes,async (url,init) => {
-    assert.equal(init?.redirect,"error");
-    assert.equal(init?.body,'{"status":"completed"}');
-    return Response.json({id:42,status:"completed",billing:{email:"private"},order_key:"private"});
+test("requête REST générique : méthode, route, query, body complet", async () => {
+  const list = plan(JSON.stringify({ method: "GET", path: "/wc/v3/products/", query: { search: "café", per_page: 20, include: [1, 2] } }));
+  assert.equal(list.url.origin + list.url.pathname, "https://www.cafes-querry.com/wp-json/wc/v3/products");
+  assert.equal(list.url.searchParams.get("search"), "café");
+  assert.equal(list.url.searchParams.get("per_page"), "20");
+  assert.deepEqual(list.url.searchParams.getAll("include"), ["1", "2"]);
+  assert.equal(list.confirm, false);
+  assert.equal(list.read, true);
+  const write = plan(JSON.stringify({ method: "POST", path: "wc/v3/products", body: {
+    name: "Café", brands: [{ id: 1 }], dimensions: { length: "7", width: "4.5", height: "20" },
+    meta_data: [{ key: "_cq_toolkit_heat_sensitive", value: "yes" }], tax_class: "tva-5-5",
+  } }));
+  assert.equal(write.confirm, false);
+  assert.equal(write.read, false);
+  assert.deepEqual(JSON.parse(write.body!).meta_data, [{ key: "_cq_toolkit_heat_sensitive", value: "yes" }]);
+  const result = await execute(write, bytes, async (url, init) => {
+    assert.equal(init?.method, "POST");
+    assert.equal(init?.redirect, "error");
+    assert.equal(new Headers(init?.headers).get("Content-Type"), "application/json");
+    assert.equal(new Headers(init?.headers).get("Authorization"), `Basic ${Buffer.from(bytes).toString("base64")}`);
+    assert.equal(String(url), "https://www.cafes-querry.com/wp-json/wc/v3/products");
+    return Response.json({ id: 42, status: "draft" });
   });
-  assert.deepEqual(JSON.parse(result),{id:42,status:"completed"});
-  for (const r of ["customers","orders","products","coupons","sales","top","categories"]) assert.equal(op(r,"list").confirm,false);
-  assert.equal(op("notes","create",{parent:42,data:{note:"hello",customer_note:false}}).confirm,false);
-  assert.equal(op("variations","update",{parent:1,id:2,data:{stock_quantity:3}}).confirm,false);
+  assert.deepEqual(JSON.parse(result), { id: 42, status: "draft" });
+});
+test("erreur HTTP : statut, code et message WordPress", async () => {
+  const p = plan(JSON.stringify({ method: "POST", path: "wc/v3/products", body: { sku: "X" } }));
+  await assert.rejects(execute(p, bytes, async () => Response.json(
+    { code: "woocommerce_rest_product_invalid_sku", message: "SKU déjà utilisé" }, { status: 400 })),
+    /HTTP 400 — woocommerce_rest_product_invalid_sku : SKU déjà utilisé/);
+  await assert.rejects(execute(p, bytes, async () => new Response("private", { status: 401 })), /HTTP 401$/);
 });
 test("confirmation limitée aux actions sensibles", () => {
-  assert.ok(op("refunds","create",{parent:2,data:{amount:"1.00",reason:"test",api_refund:true}}).confirm);
-  assert.equal(op("refunds","list",{parent:2}).confirm,false);
-  assert.ok(op("products","delete",{id:1}).confirm);
-  assert.ok(op("orders","batch",{data:[{id:1,status:"processing"}]}).confirm);
+  for (const r of [
+    { method: "GET", path: "wc/v3/products/42" },
+    { method: "OPTIONS", path: "wc/v3/products" },
+    { method: "POST", path: "wc/v3/products", body: { name: "Café" } },
+    { method: "PUT", path: "wc/v3/products/42", body: { name: "Café" } },
+    { method: "POST", path: "wc/v3/orders/42/notes", body: { note: "hello" } },
+    { method: "POST", path: "wp/v2/pages", body: { title: "Brouillon", status: "draft" } },
+  ]) assert.equal(plan(JSON.stringify(r)).confirm, false, r.path);
+  for (const r of [
+    { method: "DELETE", path: "wc/v3/products/42" },
+    { method: "POST", path: "wc/v3/products/batch", body: { update: [{ id: 1 }] } },
+    { method: "POST", path: "wp/v2/batch", body: { requests: [] } },
+    { method: "POST", path: "wc/v3/orders/10542/refunds", body: { amount: "24.90", reason: "test", api_refund: true } },
+  ]) assert.equal(plan(JSON.stringify(r)).confirm, true, r.path);
 });
-test("refus de routes, champs et identifiants non autorisés", () => {
-  for (const bad of [() => op("../users","list"), () => op("customers","update",{id:1,data:{role:"administrator"}}),
-    () => op("orders","update",{id:1,data:{status:"refunded"}}), () => op("products","create",{data:{name:"X",images:[{src:"url"}]}}),
-    () => op("orders","get",{id:"1?foo"}), () => op("coupons","list",{_fields:"meta_data"}),
-    () => op("refunds","create",{parent:2,data:{reason:"x"}}), () => op("orders","batch",{data:[{id:2,meta_data:[]}]})]) assert.throws(bad);
+test("refus des requêtes mal formées", () => {
+  const bad = [
+    "not json", "[]", "{}",
+    JSON.stringify({ path: "wc/v3/products" , method: "TRACE" }),
+    JSON.stringify({ method: "GET", path: "wc/v3/../../wp/v2/users" }),
+    JSON.stringify({ method: "GET", path: "wc/v3/products?x=1" }),
+    JSON.stringify({ method: "GET", path: "https://evil.example/x" }),
+    JSON.stringify({ method: "GET", path: "wc/v3/products//1" }),
+    JSON.stringify({ method: "GET", path: "wc/v3/products", body: { a: 1 } }),
+    JSON.stringify({ method: "PUT", path: "wp/v2/media", file: "C:/x.webp" }),
+    JSON.stringify({ method: "GET", path: "wc/v3/products", query: { a: { b: 1 } } }),
+    JSON.stringify({ resource: "products", action: "list" }),
+  ];
+  for (const raw of bad) assert.throws(() => plan(raw), Invalid, raw);
+});
+test("téléversement multipart d’un fichier local", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "woo-"));
+  const file = join(folder, "visuel test.webp");
+  await writeFile(file, new Uint8Array([1, 2, 3]));
+  const p = plan(JSON.stringify({ method: "POST", path: "wp/v2/media", file, body: { title: "Visuel", alt_text: "Sac de café", post: 42 } }));
+  assert.equal(p.confirm, false);
+  assert.equal(p.upload?.name, "visuel test.webp");
+  await execute(p, bytes, async (_url, init) => {
+    assert.equal(init?.method, "POST");
+    assert.ok(init?.body instanceof FormData);
+    const form = init.body as FormData;
+    assert.equal(form.get("title"), "Visuel");
+    assert.equal(form.get("alt_text"), "Sac de café");
+    assert.equal(form.get("post"), "42");
+    const uploaded = form.get("file") as File;
+    assert.equal(uploaded.name, "visuel test.webp");
+    assert.equal(uploaded.type, "image/webp");
+    return Response.json({ id: 123 });
+  });
+  const missing = plan(JSON.stringify({ method: "POST", path: "wp/v2/media", file: join(folder, "absent.png") }));
+  await assert.rejects(execute(missing, bytes, async () => assert.fail()), /Fichier illisible/);
 });
 
-import { defineFacet } from "@earendil-works/pi-roam/v1";
-import { Secrets } from "@earendil-works/pi-roam/v1/server/secrets";
 test("approbation : résumé, avertissements et requête des seules opérations sensibles", () => {
-  assert.equal(approvalOf(JSON.stringify({ resource: "orders", action: "list" })), undefined);
-  assert.equal(approvalOf(JSON.stringify({ resource: "products", action: "update", id: 1, data: { name: "Café" } })), undefined);
+  assert.equal(approvalOf(JSON.stringify({ method: "GET", path: "wc/v3/orders" })), undefined);
+  assert.equal(approvalOf(JSON.stringify({ method: "POST", path: "wc/v3/products", body: { name: "Café" } })), undefined);
   assert.equal(approvalOf("not json"), undefined);
   assert.equal(approvalOf(undefined), undefined);
-  const del = approvalOf(JSON.stringify({ resource: "products", action: "delete", id: 218 }));
+  const del = approvalOf(JSON.stringify({ method: "DELETE", path: "wc/v3/products/218" }));
   assert.equal(del?.summary, "Supprimer le produit #218");
   assert.match(del?.warning ?? "", /irréversible/);
-  assert.match(del?.payload ?? "", /"id": 218/);
-  const refund = approvalOf(JSON.stringify({ resource: "refunds", action: "create", parent: 10542, data: { amount: "24.90", reason: "Colis endommagé", api_refund: true } }));
+  assert.match(del?.payload ?? "", /"path": "wc\/v3\/products\/218"/);
+  const refund = approvalOf(JSON.stringify({ method: "POST", path: "wc/v3/orders/10542/refunds", body: { amount: "24.90", reason: "Colis endommagé", api_refund: true } }));
   assert.equal(refund?.summary, "Rembourser la commande #10542 (24.90 €)");
   assert.match(refund?.warning ?? "", /passerelle/);
-  const manual = approvalOf(JSON.stringify({ resource: "refunds", action: "create", parent: 10542, data: { amount: "24.90", reason: "Geste", api_refund: false } }));
+  const manual = approvalOf(JSON.stringify({ method: "POST", path: "wc/v3/orders/10542/refunds", body: { amount: "24.90", reason: "Geste", api_refund: false } }));
   assert.match(manual?.warning ?? "", /aucun virement/);
-  const batch = approvalOf(JSON.stringify({ resource: "orders", action: "batch", data: [{ id: 1, status: "completed" }, { id: 2, status: "processing" }] }));
-  assert.equal(batch?.summary, "Modifier 2 commandes en lot");
+  const batch = approvalOf(JSON.stringify({ method: "POST", path: "wc/v3/orders/batch", body: { update: [{ id: 1, status: "completed" }, { id: 2, status: "processing" }] } }));
+  assert.equal(batch?.summary, "Modifier 2 en lot : wc/v3/orders/batch");
   assert.match(batch?.warning ?? "", /Lot non atomique/);
   assert.match(batch?.warning ?? "", /e-mails/);
   // La demande : levée par les agents d'une session, répondue par une personne de la session, le règlement réveille l'appel.
@@ -112,6 +167,8 @@ test("approbation : résumé, avertissements et requête des seules opérations 
   assert.equal(WooApproval.describeInput({ summary: "Supprimer le produit #218", warning: "", payload: "{}" }), "Supprimer le produit #218");
 });
 
+import { defineFacet } from "@earendil-works/pi-roam/v1";
+import { Secrets } from "@earendil-works/pi-roam/v1/server/secrets";
 test("Editor : lectures et écritures immédiates ; plus de file ni de decide sur l'objet", async t => {
   const root = fileURLToPath(new URL("./", import.meta.url));
   const unused = async (): Promise<never> => {throw Error("unused");};
@@ -141,9 +198,9 @@ test("Editor : lectures et écritures immédiates ; plus de file ni de decide su
     const person = await k.person("Editor");
     await k.holding(person,k.pi,id,async (ref,ctx) => {
       assert.ok(!("decide" in ref));
-      await ref.operate!({request:JSON.stringify({resource:"orders",action:"update",id:42,data:{status:"completed"}})},ctx);
+      await ref.operate!({request:JSON.stringify({method:"PUT",path:"wc/v3/orders/42",body:{status:"completed"}})},ctx);
       assert.equal(http.mock.callCount(),1);
-      const response = await ref.operate!({request:JSON.stringify({resource:"orders",action:"delete",id:42})},ctx);
+      const response = await ref.operate!({request:JSON.stringify({method:"DELETE",path:"wc/v3/orders/42"})},ctx);
       assert.deepEqual(JSON.parse(response), { id: 42, status: "completed" });
       assert.equal(http.mock.callCount(),2);
     });
@@ -211,7 +268,7 @@ test("WordPress : refus WooCommerce sans divulgation ni remplacement, puis authe
       denied = false;
       await ref.wordpress!(credentials,ctx);
       assert.equal(saved,`agent:${"aB12".repeat(6)}`);
-      assert.equal(await ref.operate!({request:'{"resource":"orders","action":"get","id":42}'},ctx),'{"id":42}');
+      assert.equal(await ref.operate!({request:JSON.stringify({method:"GET", path:"wc/v3/orders/42"})},ctx),'{"id":42}');
     });
   } finally { await k.close(); }
 });

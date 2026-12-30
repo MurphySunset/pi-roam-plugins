@@ -1,7 +1,7 @@
 {
   "name": "mourey-woocommerce",
   "license": "MIT",
-  "description": "Gestion WooCommerce avec journal et validation des opérations sensibles.",
+  "description": "API REST complète WordPress/WooCommerce de cafes-querry.com (wc/v3, wp/v2…) : identifiants dans le coffre, journal des requêtes, confirmation des opérations destructrices.",
   "keywords": [
     "pi-roam-plugin"
   ],
@@ -12,7 +12,7 @@
     "@earendil-works/pi-roam": "1.12.0",
     "typescript": "~6.0.0"
   },
-  "version": "0.4.1",
+  "version": "0.5.0",
   "type": "module",
   "peerDependencies": {
     "@earendil-works/pi-roam": "^1.12.0"

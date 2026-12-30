@@ -1,8 +1,8 @@
 {
   "name": "mourey.woocommerce",
   "title": "WooCommerce",
-  "version": "0.4.1",
-  "description": "Gestion WooCommerce avec journal et validation des opérations sensibles.",
+  "version": "0.5.0",
+  "description": "API REST complète WordPress/WooCommerce de cafes-querry.com (wc/v3, wp/v2…) : identifiants dans le coffre, journal des requêtes, confirmation des opérations destructrices.",
   "requires": [
     "pi.secrets",
     "pi.harness"

@@ -40,24 +40,26 @@ export default defineFacet((host, self) => {
 				operate: async ({ request }, ctx) => {
 					const tokenId = token.value.value;
 					if (!tokenId) throw forbidden("Boutique non configurée.");
+					let p: ReturnType<typeof plan>;
 					try {
-						const p = plan(request);
-						const id = randomUUID();
-						const line = entry(`${p.read ? "Lecture" : "Envoi"} ${p.title} · ${id}`);
-						await ledger.update(l => ({ history: [line, ...l.history].slice(0, 200) }), ctx);
+						p = plan(request);
+					} catch (e) {
+						throw forbidden(e instanceof Invalid ? e.message : "Requête invalide.");
+					}
+					const id = randomUUID();
+					const label = `${p.read ? "Lecture" : "Envoi"} ${p.title}`;
+					try {
 						let result: string;
 						try {
 							result = await withSecret(await ctx.get(Secrets, {}), { thing, token: tokenId }, bytes => execute(p, bytes), ctx);
 						} catch (e) {
 							const error = e instanceof Invalid ? e.message : "Résultat incertain";
-							const event = entry(`${error} · ${id}`);
+							const event = entry(`${label} · ${error} · ${id}`);
 							await ledger.update(l => ({ history: [event, ...l.history].slice(0, 200) }), ctx);
 							throw new Invalid(`${error}. Vérifier la boutique avant de réessayer.`);
 						}
-						if (!p.read) {
-							const event = entry(`Succès ${p.title} #${JSON.parse(result).id ?? "–"} · ${id}`);
-							await ledger.update(l => ({ history: [event, ...l.history].slice(0, 200) }), ctx);
-						}
+						const event = entry(`${label} · Succès · ${id}`);
+						await ledger.update(l => ({ history: [event, ...l.history].slice(0, 200) }), ctx);
 						return result;
 					} catch (e) {
 						throw forbidden(e instanceof Invalid ? e.message : "Opération impossible. Vérifier la clé et les droits de la boutique.");
