@@ -23,6 +23,6 @@ Une seule installation pour les dix plugins. Retire d’abord les copies individ
 
 Pour activer les thèmes : `pi-roam plugin on rcarmo.themes`, puis **Your preferences → Themes**.
 
-Pour synchroniser les plugins tiers de [community.json](community.json) : `python3 scripts/sync-community.py`. Vérifie les changements avant de les publier. [Révisions importées](community.lock.json) · [Licences des palettes](community/rcarmo.themes/THIRD_PARTY_LICENSES.txt).
+Les plugins tiers de [community.json](community.json) sont vérifiés chaque jour. Les mises à jour passent par une pull request, sans déploiement automatique. [Révisions importées](community.lock.json) · [Licences des palettes](community/rcarmo.themes/THIRD_PARTY_LICENSES.txt).
 
 **Licence :** [MIT](LICENSE). Les [textes adaptés de Codex](plugins/pi-gpt-system-prompt/README.md#license) restent sous Apache 2.0.

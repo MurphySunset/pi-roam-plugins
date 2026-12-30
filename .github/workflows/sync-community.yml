@@ -1,0 +1,44 @@
+name: Sync community plugins
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: sync-community
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Fetch allowlisted files without running upstream code
+        run: python3 scripts/sync-community.py
+      - name: Propose changes for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -- community community.lock.json package.json
+          if git diff --cached --quiet; then
+            echo 'Already up to date.'
+            exit 0
+          fi
+          branch=automation/sync-community
+          pending=$(gh pr list --state open --head "$branch" --base main --json number --jq length)
+          if [ "$pending" != 0 ]; then
+            echo 'Review the pending PR first.'
+            exit 0
+          fi
+          gh auth setup-git
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update selected community plugins'
+          previous=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+          git push --force-with-lease="refs/heads/$branch:$previous" origin "HEAD:refs/heads/$branch"
+          gh pr create --head "$branch" --base main --title 'Update community plugins' \
+            --body 'Review the diff, licenses and revisions in community.lock.json before merging. No automatic deployment.'
