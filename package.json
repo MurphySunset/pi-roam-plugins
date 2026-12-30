@@ -9,12 +9,12 @@
       "plugins/pi-codex-websearch",
       "plugins/pi-gpt-system-prompt",
       "plugins/pi-roam-autoname",
-      "plugins/pi-subscriptions-quota/roam",
       "plugins/pi-temp-sessions",
       "plugins/pi-codex-imagegen",
       "plugins/pi-inline-media",
       "plugins/pi-model-filter",
-      "community/rcarmo.themes"
+      "community/rcarmo.themes",
+      "community/rcarmo.subscriptions"
     ]
   }
 }

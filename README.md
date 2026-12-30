@@ -16,10 +16,12 @@ Une seule installation pour les dix plugins. Retire d’abord les copies individ
 | [Inline Media](plugins/pi-inline-media) | Aperçu des images locales dans les réponses |
 | [GPT System Prompt](plugins/pi-gpt-system-prompt) | Instructions adaptées au modèle GPT |
 | [Auto Name](plugins/pi-roam-autoname) | Titres de conversations automatiques |
-| [Subscriptions Quota](plugins/pi-subscriptions-quota/roam) | Suivi des quotas |
+| [Subscriptions](community/rcarmo.subscriptions) · [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins/tree/main/plugins/subscriptions) | Quotas des comptes Pi Roam pour les propriétaires |
 | [Temp Sessions](plugins/pi-temp-sessions) | Sessions temporaires supprimées après 12 h |
 | [Model Filter](plugins/pi-model-filter) | Favoris dans le sélecteur de modèles |
 | [Themes](community/rcarmo.themes) · [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins/tree/main/plugins/themes) | 56 palettes, désactivé par défaut |
+
+Pour les quotas : `pi-roam plugin on rcarmo.subscriptions`, puis **Your preferences → Subscriptions**. Remplace `mourey.subscriptions-quota` sans nécessiter de connexion à Pi CLI.
 
 Pour activer les thèmes : `pi-roam plugin on rcarmo.themes`, puis **Your preferences → Themes**.
 

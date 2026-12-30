@@ -53,6 +53,22 @@ def sync(name, source, tmp):
             f.write(git('cat-file', 'blob', oid))
         if mode == '100755':
             out.chmod(0o755)
+    # Vendor just the explicitly selected runtime modules. Changes to helpers
+    # must trigger a PR even when the plugin subtree itself hasn't changed.
+    shared = {}
+    for module in source.get('shared', []):
+        check_path(module)
+        oid = git('rev-parse', 'HEAD:shared/' + module).decode().strip()
+        out = stage / 'shared' / module
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open('xb') as f:
+            f.write(git('cat-file', 'blob', oid))
+        shared[module] = oid
+    if shared:
+        for file in stage.glob('*.ts*'):
+            text = file.read_text()
+            if '../../shared/' in text:
+                file.write_text(text.replace('../../shared/', './shared/'))
     plugin = json.loads((stage / 'plugin.json').read_text())
     if plugin['name'] != name or not (stage / 'LICENSE.upstream').is_file():
         raise ValueError(f'Check plugin ID and license: {name}')
@@ -63,12 +79,14 @@ def sync(name, source, tmp):
     old = locked.get(name, {})
     if target.exists() and not old:
         raise ValueError(f'Unmanaged directory: {target}')
-    if old.get('tree') != tree or old.get('source') != source or not target.exists() or \
+    if old.get('shared', {}) != shared or old.get('tree') != tree or old.get('source') != source or not target.exists() or \
             (target / 'LICENSE.upstream').read_bytes() != (stage / 'LICENSE.upstream').read_bytes():
         if target.exists():
             shutil.rmtree(target)
         shutil.copytree(stage, target)
         locked[name] = dict(source=source, commit=revision, tree=tree, version=plugin['version'])
+        if shared:
+            locked[name]['shared'] = shared
     entry = 'community/' + name
     if entry not in paths:
         paths.append(entry)

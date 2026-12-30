@@ -3,5 +3,22 @@
     "repo": "rcarmo/pi-roam-plugins",
     "branch": "main",
     "path": "plugins/themes"
+  },
+  "rcarmo.subscriptions": {
+    "repo": "rcarmo/pi-roam-plugins",
+    "branch": "main",
+    "path": "plugins/subscriptions",
+    "shared": [
+      "dom-observer/changes.ts",
+      "loading-status/loading-status.module.css",
+      "loading-status/loading-status.tsx",
+      "pane-close/pane-close.ts",
+      "pane-read-cache/cache.ts",
+      "rail-slot/rail-slot.css",
+      "rail-slot/rail-slot.ts",
+      "send-to-agent/messages.ts",
+      "send-to-agent/send-to-agent.module.css",
+      "send-to-agent/send-to-agent.tsx"
+    ]
   }
 }
