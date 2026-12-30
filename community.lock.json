@@ -1,0 +1,12 @@
+{
+  "rcarmo.themes": {
+    "source": {
+      "repo": "rcarmo/pi-roam-plugins",
+      "branch": "main",
+      "path": "plugins/themes"
+    },
+    "commit": "04b6bf29c32d4f04a6b380045d12a41b7138990c",
+    "tree": "f933ee2649f2feefb838f418917803d6f5510302",
+    "version": "0.1.8"
+  }
+}

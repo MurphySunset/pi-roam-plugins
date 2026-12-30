@@ -1,0 +1,7 @@
+{
+  "rcarmo.themes": {
+    "repo": "rcarmo/pi-roam-plugins",
+    "branch": "main",
+    "path": "plugins/themes"
+  }
+}

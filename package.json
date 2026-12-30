@@ -13,7 +13,8 @@
       "plugins/pi-temp-sessions",
       "plugins/pi-codex-imagegen",
       "plugins/pi-inline-media",
-      "plugins/pi-model-filter"
+      "plugins/pi-model-filter",
+      "community/rcarmo.themes"
     ]
   }
 }

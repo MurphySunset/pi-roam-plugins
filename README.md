@@ -1,12 +1,12 @@
 # Pi Roam plugins
 
-Neuf plugins pour [Pi Roam](https://github.com/earendil-works/pi), testés avec la version 1.12.0.
+Dix plugins pour [Pi Roam](https://github.com/earendil-works/pi), testés avec la version 1.12.0.
 
 ```sh
 pi-roam plugin install git:github.com/MurphySunset/pi-roam-plugins@main
 ```
 
-Une seule installation pour les neuf plugins. Retire d’abord les copies individuelles portant le même identifiant.
+Une seule installation pour les dix plugins. Retire d’abord les copies individuelles portant le même identifiant.
 
 | Plugin | Fonction |
 |---|---|
@@ -19,5 +19,10 @@ Une seule installation pour les neuf plugins. Retire d’abord les copies indivi
 | [Subscriptions Quota](plugins/pi-subscriptions-quota/roam) | Suivi des quotas |
 | [Temp Sessions](plugins/pi-temp-sessions) | Sessions temporaires supprimées après 12 h |
 | [Model Filter](plugins/pi-model-filter) | Favoris dans le sélecteur de modèles |
+| [Themes](community/rcarmo.themes) · [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins/tree/main/plugins/themes) | 56 palettes, désactivé par défaut |
+
+Pour activer les thèmes : `pi-roam plugin on rcarmo.themes`, puis **Your preferences → Themes**.
+
+Pour synchroniser les plugins tiers de [community.json](community.json) : `python3 scripts/sync-community.py`. Vérifie les changements avant de les publier. [Révisions importées](community.lock.json) · [Licences des palettes](community/rcarmo.themes/THIRD_PARTY_LICENSES.txt).
 
 **Licence :** [MIT](LICENSE). Les [textes adaptés de Codex](plugins/pi-gpt-system-prompt/README.md#license) restent sous Apache 2.0.
