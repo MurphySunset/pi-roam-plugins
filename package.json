@@ -11,7 +11,8 @@
       "plugins/pi-subscriptions-quota/roam",
       "plugins/pi-temp-sessions",
       "plugins/pi-codex-imagegen",
-      "plugins/pi-inline-media"
+      "plugins/pi-inline-media",
+      "plugins/pi-model-filter"
     ]
   }
 }

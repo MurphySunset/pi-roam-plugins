@@ -1,0 +1,7 @@
+{
+  "name": "mourey.model-filter",
+  "version": "0.1.0",
+  "title": "Modèles favoris",
+  "description": "Limite le sélecteur aux favoris de ce navigateur, sans changer les permissions.",
+  "requires": ["pi.providers"]
+}
