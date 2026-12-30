@@ -1,5 +1,6 @@
 {
   "name": "mourey-subscriptions-quota",
+  "license": "MIT",
   "version": "0.3.0",
   "type": "module",
   "peerDependencies": {

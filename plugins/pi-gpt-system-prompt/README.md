@@ -7,3 +7,7 @@ Install with `pi install git:github.com/MurphySunset/pi-gpt-system-prompt` (Pi C
 ## Updating
 
 Compare `model_messages.instructions_template` in [OpenAI Codex](https://github.com/openai/codex/blob/main/codex-rs/models-manager/models.json) with the revision in each Markdown header. Adapt tool references to Pi. Edit the Markdown files, run `npm run generate`, then `npm test` and `pi-roam plugin check .`. Commit `guidance.ts` too: both hosts use that generated module so bundled workers don't need local Markdown files. Reload Pi CLI or apply changed plugins in Roam.
+
+## License
+
+Plugin code: MIT. The adapted OpenAI Codex instructions in `prompt-*.md` and their generated copies in `guidance.ts` retain the [Apache 2.0 license](LICENSE-Apache-2.0). The Markdown headers identify the upstream revisions and adaptations.

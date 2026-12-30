@@ -1,21 +1,23 @@
-# Pi Roam — plugins personnels
+# Pi Roam plugins
 
-Dépôt privé de référence pour le développement. `package.json` déclare les chemins Chord. Depuis la racine : `pi-roam plugin check .` avec la version de Pi Roam installée. Les dépendances de développement et les tests restent propres à chaque plugin.
+Neuf plugins pour [Pi Roam](https://github.com/earendil-works/pi), testés avec la version 1.12.0.
 
-| Chemin sous plugins/ | Identifiant Pi Roam | Origine |
-|---|---|---|
-| local.alerts | local.alerts | copie locale Windows |
-| pi-codex-websearch | mourey.codexrun | MurphySunset/pi-codex-websearch |
-| pi-codex-imagegen | mourey.imagegen | Igor Warzocha, adaptation Codex OAuth uniquement (MIT) |
-| pi-inline-media | mourey.inline-media | Aperçus Markdown locaux, interface uniquement |
-| pi-model-filter | mourey.model-filter | Favoris du sélecteur de modèles |
-| pi-gpt-system-prompt | murphysunset.guidance | MurphySunset/pi-gpt-system-prompt |
-| pi-roam-autoname | roam.autoname | MurphySunset/pi-roam-autoname |
-| pi-subscriptions-quota/roam | mourey.subscriptions-quota | MurphySunset/pi-subscriptions-quota |
-| pi-temp-sessions | mourey.temp-sessions | Projects/pi-temp-sessions |
+```sh
+pi-roam plugin install git:github.com/MurphySunset/pi-roam-plugins@main
+```
 
-Les quatre dépôts Git sont importés avec leur historique main. Le code CLI et Android des projets mixtes reste avec leurs sources partagées. Les workflows GitHub imbriqués ne sont pas actifs. Les liens d’installation des README importés peuvent viser les anciens dépôts.
+Une seule installation pour les neuf plugins. Retire d’abord les copies individuelles portant le même identifiant.
 
-## Déploiement
+| Plugin | Fonction |
+|---|---|
+| [Alerts](plugins/local.alerts) | Notifications web et mobile |
+| [Codex Web Search](plugins/pi-codex-websearch) | Recherche web et images |
+| [Codex ImageGen](plugins/pi-codex-imagegen) | Création et retouche d’images |
+| [Inline Media](plugins/pi-inline-media) | Aperçu des images locales dans les réponses |
+| [GPT System Prompt](plugins/pi-gpt-system-prompt) | Instructions adaptées au modèle GPT |
+| [Auto Name](plugins/pi-roam-autoname) | Titres de conversations automatiques |
+| [Subscriptions Quota](plugins/pi-subscriptions-quota/roam) | Suivi des quotas |
+| [Temp Sessions](plugins/pi-temp-sessions) | Sessions temporaires supprimées après 12 h |
+| [Model Filter](plugins/pi-model-filter) | Favoris dans le sélecteur de modèles |
 
-Le dépôt ne synchronise pas automatiquement les installations existantes. Ne pas ajouter le monorepo à côté des mêmes plugins individuels : Pi Roam peut refuser les identifiants en double. Avant une bascule, relever les sources et états d’activation, sauvegarder les copies locales hors des dossiers surveillés, puis remplacer les sources individuelles et contrôler les états. Ne pas modifier directement plugin-copies.
+**Licence :** [MIT](LICENSE). Les [textes adaptés de Codex](plugins/pi-gpt-system-prompt/README.md#license) restent sous Apache 2.0.

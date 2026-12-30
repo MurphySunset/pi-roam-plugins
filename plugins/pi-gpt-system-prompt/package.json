@@ -1,5 +1,6 @@
 {
   "name": "pi-gpt-system-prompt",
+  "license": "MIT",
   "version": "1.2.0",
   "private": true,
   "pi": {

@@ -9,7 +9,7 @@
   "scripts": {
     "test": "node --test test/*.mjs"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "description": "Limite le sélecteur aux favoris de ce navigateur, sans changer les permissions.",
   "keywords": [
     "pi-roam-plugin"

@@ -1,5 +1,6 @@
 {
   "name": "pi-roam-plugins",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "chord": {
