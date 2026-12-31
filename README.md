@@ -1,12 +1,12 @@
 # Pi Roam plugins
 
-Onze plugins pour [Pi Roam](https://github.com/earendil-works/pi), testés avec la version 1.12.0.
+Douze plugins pour [Pi Roam](https://github.com/earendil-works/pi), testés avec la version 1.12.0.
 
 ```sh
 pi-roam plugin install git:github.com/MurphySunset/pi-roam-plugins@main
 ```
 
-Une seule installation pour les onze plugins. Retire d’abord les copies individuelles portant le même identifiant.
+Une seule installation pour les douze plugins. Retire d’abord les copies individuelles portant le même identifiant.
 
 | Plugin | Fonction |
 |---|---|
@@ -20,6 +20,7 @@ Une seule installation pour les onze plugins. Retire d’abord les copies indivi
 | [Temp Sessions](plugins/pi-temp-sessions) | Sessions temporaires supprimées après 12 h |
 | [Model Filter](plugins/pi-model-filter) | Favoris dans le sélecteur de modèles |
 | [WooCommerce](plugins/pi-woocommerce) | Gestion WooCommerce avec journal et confirmation des opérations sensibles par demande native, désactivé par défaut |
+| [Kwisatz](plugins/pi-kwisatz) | Consultation en lecture seule de la base Kwisatz par le pont local ou LAN, désactivé par défaut |
 | [Themes](community/rcarmo.themes) · [Rui Carmo](https://github.com/rcarmo/pi-roam-plugins/tree/main/plugins/themes) | 56 palettes, désactivé par défaut |
 
 Pour les quotas : `pi-roam plugin on rcarmo.subscriptions`, puis **Your preferences → Subscriptions**. Remplace `mourey.subscriptions-quota` sans nécessiter de connexion à Pi CLI.

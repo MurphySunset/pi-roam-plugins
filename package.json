@@ -15,7 +15,8 @@
       "plugins/pi-model-filter",
       "plugins/pi-woocommerce",
       "community/rcarmo.themes",
-      "community/rcarmo.subscriptions"
+      "community/rcarmo.subscriptions",
+      "plugins/pi-kwisatz"
     ]
   }
 }

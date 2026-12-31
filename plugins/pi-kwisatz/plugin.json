@@ -1,0 +1,13 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "mourey.kwisatz",
+	"version": "0.1.0",
+	"title": "Kwisatz",
+	"description": "Consultation en lecture seule de la base Kwisatz par le pont local, sans SQL libre.",
+	"icon": "lan",
+	"requires": [
+		"pi.harness",
+		"pi.secrets"
+	],
+	"default": "off"
+}

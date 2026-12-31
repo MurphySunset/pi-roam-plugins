@@ -1,0 +1,12 @@
+/* The Kwisatz view (web.tsx): the width of a kind's Settings face. Elanor's tokens only. */
+
+.face {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	inline-size: 100%;
+	max-inline-size: 40rem;
+	margin-inline: auto;
+	padding-block-end: var(--semantic-dimension-space-padding-xx-large);
+	box-sizing: border-box;
+}
