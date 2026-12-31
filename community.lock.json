@@ -5,9 +5,9 @@
       "branch": "main",
       "path": "plugins/themes"
     },
-    "commit": "04b6bf29c32d4f04a6b380045d12a41b7138990c",
-    "tree": "f933ee2649f2feefb838f418917803d6f5510302",
-    "version": "0.1.8"
+    "commit": "930834bce721ac713ee79bb7e05fb077142276cf",
+    "tree": "a7e990923364be7b6a0cb4ea71d77d0212324b3f",
+    "version": "0.2.1"
   },
   "rcarmo.subscriptions": {
     "source": {
@@ -27,9 +27,9 @@
         "send-to-agent/send-to-agent.tsx"
       ]
     },
-    "commit": "04b6bf29c32d4f04a6b380045d12a41b7138990c",
-    "tree": "d0d35e990177817189358c13cb3a59628001b230",
-    "version": "1.0.0",
+    "commit": "930834bce721ac713ee79bb7e05fb077142276cf",
+    "tree": "1f624c82ff8e5fad6ec4721068d7d010eac164f3",
+    "version": "1.1.0",
     "shared": {
       "dom-observer/changes.ts": "54653491a7f423b49f28e9b1077b6f03b56819d7",
       "loading-status/loading-status.module.css": "52a0a85d68d7959d067002f435daebe2b90c17a2",
@@ -40,7 +40,7 @@
       "rail-slot/rail-slot.ts": "3f5e42f9db9507b582e1d1239769e138f8fe575c",
       "send-to-agent/messages.ts": "95db7b5a374ce0b4ab060fdce6ed799cd2378909",
       "send-to-agent/send-to-agent.module.css": "1ce3df13dadd75688a90aef3a02754975f6a5e35",
-      "send-to-agent/send-to-agent.tsx": "2be74c28764b3f8eca467ca2e28a48d68fca867d"
+      "send-to-agent/send-to-agent.tsx": "e10318491df80dc44bc52f1f910f50cd2af9f5f0"
     }
   }
 }
